@@ -48,6 +48,7 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `status` | string | `verified` / `experimental` / `deprecated` |
 | `fingerprint` | string | 验证时的 `ro.build.fingerprint` |
 | `verifiedOn` | string | 验证日期 `YYYY-MM-DD` |
+| `builtAt` | object | `{date, commit}`，KO 构建/提交时间与来源 commit，供 App 卡片展示与同机型排序 |
 | `sourceRepo` | string | 源码/研究仓库 URL |
 | `sourcePath` | string | 本仓库内源码路径，如 `src/oc136b.c` |
 | `license` | string | SPDX 标识，如 `GPL-2.0-only` |

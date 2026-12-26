@@ -23,7 +23,7 @@
  *         fail-closed: any scan mismatch aborts before first write.
  *
  * Load:
- *   insmod drmko_inject.ko kallsyms_lookup_name_fn=<addr> [injection_off=0|1]
+ *   ksud insmod drmko_inject.ko kallsyms_lookup_name_fn=<addr> [injection_off=0|1]
  *   optional: display_ptr= stride= modes_off= w_off= h_off= fps_off=
  *             clk_off= priv_off= panel_ptr= panel_cnt_off= (skip scan when given)
  */
@@ -44,7 +44,7 @@
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("firefly/lead");
 MODULE_DESCRIPTION("onyx msm_drm 135Hz mode injection KO v3 (fail-closed)");
-MODULE_VERSION("3.0");
+MODULE_VERSION("3.1");
 
 /* ---- DRM hotplug declarations (GKI-exported, no private structs needed) ---- */
 struct drm_device;
@@ -177,6 +177,28 @@ static void display_work_fn(struct work_struct *w)
 		else
 			pr_warn("[drmko] OC136 priv clk not 1110MHz (%llu), skip\n",
 				(unsigned long long)privclk0);
+	}
+	/* Preserve an authentic 120Hz/1110.99MHz mode in REC3 (was 30Hz).
+	 * Without a 120Hz record, dsi_display_find_mode(fps=120) fails on
+	 * screen-off reload / userspace mode requests -> "failed to find mode ... fps 120 pclk 0"
+	 * and repeated modeset failure (flicker). REC3 gets REC0's original timing
+	 * (porch/VFP/HFP etc.) and 1110.99MHz clock, so DFPS/120Hz fallback works. */
+	{
+		u8 *rec3 = arr + 3*0xd8;
+		u32 fps3 = 0;
+		copy_from_kernel_nofault(&fps3, (const void *)(rec3+0x2c), 4);
+		if (fps3 == 30) {
+			u64 priv3 = 0;
+			/* Copy only timing/porch (0x00..0x2b), keep REC3's own priv_info
+			 * pointer intact so its cmd_sets / LP1 command sets remain consistent.
+			 * REC3's priv_info is already the authentic 1110.99MHz object. */
+			{ int ci; for (ci = 0; ci < 0x2c; ci++) rec3[ci] = arr[ci]; }
+			*(volatile u32 *)(uintptr_t)(rec3+0x2c) = 120;
+			*(volatile u64 *)(uintptr_t)(rec3+0x30) = 1110990000ULL;
+			copy_from_kernel_nofault(&priv3, (const void *)(rec3+0xd0), 8);
+			pr_info("[drmko] OC136 REC3 restored as 120Hz fallback (priv=%llu)\n",
+				(unsigned long long)priv3);
+		}
 	}
 	/* IN-PLACE rewrite mode: fps 120->135, clk 1110.99->1250MHz */
 	*(volatile u64 *)(uintptr_t)(arr+0x30) = 1250000000ULL;
@@ -430,7 +452,7 @@ static void *clone_priv(u64 src_priv)
 	dst = kmalloc(ALIGN(sz, 8) + 256, GFP_KERNEL);
 	if (!dst)
 		return NULL;
-	local_memcpy(dst, (void *)src_priv, sz);
+	{ __kernel_size_t _i; for (_i=0; _i<sz; _i++) ((u8*)dst)[_i]=((const u8*)src_priv)[_i]; }
 	return dst;
 }
 
@@ -465,7 +487,7 @@ static int do_inject(void)
 	narr = kmalloc((cnt + 1) * g_stride, GFP_KERNEL);
 	if (!narr)
 		return -ENOMEM;
-	local_memcpy(narr, old_arr, cnt * g_stride);
+	{ u32 _i; for (_i=0; _i<cnt*g_stride; _i++) narr[_i]=((u8*)old_arr)[_i]; }
 
 	/* 2. clone 120 record into slot cnt */
 	{
@@ -474,7 +496,7 @@ static int do_inject(void)
 		u64 srcp;
 		u32 v;
 
-		local_memcpy(dst, src, g_stride);
+		{ u32 _i; for (_i=0; _i<g_stride; _i++) dst[_i]=src[_i]; }
 
 		/* clone priv (deep) */
 		if (!rd64(src, g_priv_off, &srcp) || !ptr_plausible(srcp)) {

@@ -11,8 +11,8 @@
       "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
       "moduleName": "oc136b",
       "koPath": "ko/onyx/oc136b.ko",
-      "sha256": "1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b",
-      "size": 33152,
+      "sha256": "810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e",
+      "size": 33536,
       "insmodParams": "inject=1",
       "targetFps": 135,
       "targetClockHz": 1250000000,
@@ -51,19 +51,23 @@
       ],
       "restartHwc": "vendor.qti.hardware.display.composer-service",
       "verifyLog": "OC136 IN-PLACE REWRITE",
-      "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
+      "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，同时在 REC3 保留 120Hz fallback（原生 priv_info/cmd_sets 避免 LP1 冲突）供 dsi_display_find_mode 命中，避免运行时 120Hz 请求触发 find_mode 风暴；同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
       "status": "verified",
       "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
       "sourcePath": "src/oc136b.c",
       "verifiedOn": "2026-12-26",
+      "builtAt": {
+        "date": "2026-12-26",
+        "commit": "d71d9d3"
+      },
       "license": "GPL-2.0-only",
       "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
-      "moduleVersion": "3.0",
+      "moduleVersion": "3.1",
       "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
       "baseFps": 120,
       "baseClockHz": 1110990000,
       "strategy": "in-place-rewrite",
-      "verifyMethod": "com.hm.fps (Display.getRefreshRate) = 135 Hz，熄屏 22s 开屏保持 135 Hz"
+      "verifyMethod": "com.hm.fps (Display.getRefreshRate) = 135 Hz，set_mode clk=1250000000，0 failed to find mode"
     }
   ]
 }
