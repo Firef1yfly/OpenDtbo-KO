@@ -1,60 +1,19 @@
 # OpenDtbo-KO
 
-[Open DTBO](https://github.com/Firef1yfly/Open_dtbo) 的**临时屏幕超频内核模块（KO）适配收录仓库**。
-
-主程序在运行时从本仓库拉取 `catalog.json`，按 **`ro.product.device` + `uname -r`** 精确匹配适配条目，
-下载后校验 SHA-256 与文件大小，再通过设备已有的 `su` 通道临时 `insmod` 加载。
-仓库中没有对应设备与内核版本的条目时，App 直接显示「不支持」，不会下载或加载任何模块。
-
-本仓库只收录适配产物与元数据，不接收、也不分发 KSU 模块。所有模块仅在内核运行内存中临时生效，
-**不写入任何分区、不安装 `/data/adb/modules` 模块、重启后失效**，不提供救砖保证。
-
-## 已收录适配
-
-| 设备 | 代号 | 内核版本 (`uname -r`) | 目标刷新率 / 时钟 | 状态 | 条目 |
-| --- | --- | --- | --- | --- | --- |
-| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 135 Hz / 1250 MHz（就地改写 120 Hz 档） | 已验证 | [`onyx-135hz-oc136b`](devices/onyx.md) |
-
-更新时间见 [`catalog.json`](catalog.json) 的 `updatedAt` 字段。
-
-## 匹配与加载约定
-
-1. `device` 必须与 `ro.product.device` 一致（忽略大小写）。
-2. `kernelRelease` 必须与 `uname -r` **完全一致**。KO 的 `vermagic`、KCFI type-ID、符号 CRC 与
-   `struct module` 布局均绑定具体内核构建，同机型不同内核版本也不能混用。
-3. `koPath` 指向的二进制必须满足 `sha256` 与 `size` 双重校验；App 先写临时文件，校验通过后才缓存使用。
-4. `settings` / `restartHwc` 描述厂商刷新率设置与显示服务重启，按条目顺序执行，关闭时清理所写设置。
-5. `insmodParams` 仅允许白名单字符；App 侧对全部命令参数做严格校验。
+[Open DTBO](https://github.com/Firef1yfly/Open_dtbo) 的临时屏幕超频 KO 适配仓库。App 拉取 `catalog.json`，按设备代号与 `uname -r` 精确匹配 KO 并校验 SHA-256；没有对应条目即显示「不支持」。KO 仅通过 `insmod` 临时生效，不写分区，重启失效。
 
 ## 目录结构
 
-```text
-catalog.json            适配索引（App 唯一读取入口）
-ko/<device>/<module>.ko 按设备与内核 ABI 编译的 KO 二进制
-src/<module>.c          对应 KO 源码（GPL 合规，便于审计与复核）
-devices/<device>.md     单机型适配记录：设备信息、ABI、验证证据、注意事项
-tools/validate_catalog.py  索引与二进制一致性校验脚本
-CONTRIBUTING.md         新增/更新适配条目的规范与验收清单
-ADAPTATION.md           KO ABI 约束、构建与真机验证指南
-LICENSE                 GPL-2.0
-```
+- `catalog.json`：适配清单
+- `ko/<device>/<module>.ko`：对应设备与内核 ABI 的 KO 二进制
 
-## 校验
+## 新增适配
 
-提交前在本地运行：
+1. `device` 与 `ro.product.device` 一致；
+2. `kernelRelease` 与 `uname -r` 完全一致（vermagic、KCFI、符号 CRC 绑定具体内核构建）；
+3. `sha256`、`size` 与 KO 文件实际值一致；
+4. 启用与关闭已真机验证。
 
 ```sh
-python3 tools/validate_catalog.py
+sha256sum ko/<device>/<module>.ko
 ```
-
-该脚本检查 `schemaVersion`、必填字段、条目与 KO 路径唯一性、路径安全、`sha256` / `size` 与文件实际值一致、
-`vermagic` 与 `kernelRelease` 是否相容。GitHub Actions 在每次 push / PR 时也会执行同一校验。
-
-## 相关项目
-
-- [Open_dtbo](https://github.com/Firef1yfly/Open_dtbo) — 主程序（DTBO 分区工具 + 临时屏幕超频）
-- [onyx-135hz-oc-research](https://github.com/Firef1yfly/onyx-135hz-oc-research) — onyx 135Hz 临时提权超频研究记录（私有）
-
-## 许可
-
-仓库内源码与 KO 采用 [GPL-2.0](LICENSE) 许可；二进制由对应源码编译而来。
