@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26",
+  "repository": "https://github.com/Firef1yfly/OpenDtbo-KO",
+  "entries": [
+    {
+      "id": "onyx-135hz-oc136b",
+      "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc136b",
+      "koPath": "ko/onyx/oc136b.ko",
+      "sha256": "1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b",
+      "size": 33152,
+      "insmodParams": "inject=1",
+      "targetFps": 135,
+      "targetClockHz": 1250000000,
+      "vendor": "MIUI",
+      "settings": [
+        { "namespace": "secure", "key": "miui_refresh_rate", "value": "135" },
+        { "namespace": "secure", "key": "user_refresh_rate", "value": "135" },
+        { "namespace": "system", "key": "is_smart_fps", "value": "0" },
+        { "namespace": "system", "key": "peak_refresh_rate", "value": "135" },
+        { "namespace": "system", "key": "min_refresh_rate", "value": "135" },
+        { "namespace": "global", "key": "user_preferred_refresh_rate", "value": "135" }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OC136 IN-PLACE REWRITE",
+      "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，仅修改运行内存，不写分区，重启后失效。"
+    }
+  ]
+}
