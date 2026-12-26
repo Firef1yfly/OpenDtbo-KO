@@ -16,7 +16,7 @@
 - [ ] `device` 与真机 `getprop ro.product.device` 一致（忽略大小写）
 - [ ] `kernelRelease` 与真机 `uname -r` **逐字符一致**（源码 `vermagic` 必须与内核相容）
 - [ ] `sha256` 与 `size` 来自实际文件，`koPath` 不以 `/` 开头、不含 `..`、以 `.ko` 结尾
-- [ ] `id`、`koPath` 在仓库内唯一；`moduleName` 符合 `[A-Za-z0-9_.-]+`
+- [ ] `id`、`koPath`、`(device, kernelRelease, sha256)` 在仓库内唯一；`moduleName` 符合 `[A-Za-z0-9_.-]+`
 - [ ] `insmodParams`、`settings`、`restartHwc` 均为 App 白名单允许的安全字符
 - [ ] 源码包含 `MODULE_LICENSE("GPL")`，仓库内提供对应 `LICENSE`
 - [ ] 真机验证：加载日志出现 `verifyLog` 标记，目标刷新率由第三方 App 读数确认

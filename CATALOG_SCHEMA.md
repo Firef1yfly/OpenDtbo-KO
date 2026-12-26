@@ -63,7 +63,7 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 ## 匹配规则
 
 App 按 `device`（忽略大小写）与 `kernelRelease.trim()` 精确匹配；任一不符返回「不支持」。
-同一 `device` 可有多个不同 `kernelRelease` 的条目（对应不同内核构建），但同一 `(device, kernelRelease)`
+同一 `device` 可有多个条目（不同 `kernelRelease`，或同一内核的不同 KO 版本/构建）；`(device, kernelRelease, sha256)` 需唯一
 组合只能有一条生效记录。
 
 ## 校验

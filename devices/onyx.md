@@ -13,11 +13,9 @@
 
 ## 适配条目
 
-- ID：`onyx-135hz-oc136b`
-- 模块：`oc136b` v3.1（源码 [`src/oc136b.c`](../src/oc136b.c)）
-- 二进制：`ko/onyx/oc136b.ko`，33536 字节
-- SHA-256：`810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`
-- 加载参数：`insmod /data/local/tmp/oc136b.ko inject=1`
+- 推荐（v3.1）：ID `onyx-135hz-oc136b`，`ko/onyx/oc136b.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)
+- 对照（v3.0，deprecated）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/oc136b-v3.0.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，App 运行时加载会触发 `failed to find mode` 风暴与闪屏/黑屏，仅用于早期加载场景对照或回退
+- 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
 

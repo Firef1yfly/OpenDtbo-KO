@@ -70,9 +70,9 @@ def main() -> int:
             fail(errors, f"{tag}: id 重复")
         seen_ids.add(entry["id"])
 
-        key = (str(entry["device"]).lower(), entry["kernelRelease"].strip())
+        key = (str(entry["device"]).lower(), entry["kernelRelease"].strip(), entry["sha256"])
         if key in seen_key:
-            fail(errors, f"{tag}: (device, kernelRelease) 重复：{key}")
+            fail(errors, f"{tag}: (device, kernelRelease, sha256) 重复：{key}")
         seen_key.add(key)
 
         if not SAFE_SETTING.match(entry["moduleName"]):
