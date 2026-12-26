@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Validate catalog.json against every KO binary and documented schema constraint."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "catalog.json"
+
+SAFE_TOKEN = re.compile(r"^[A-Za-z0-9_./=:-]+$")
+SAFE_SETTING = re.compile(r"^[A-Za-z0-9_.-]+$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+NAMESPACES = {"system", "secure", "global"}
+
+
+def fail(errors: list[str], msg: str) -> None:
+    errors.append(msg)
+
+
+def check_ko_abi(ko: Path, entry: dict, errors: list[str]) -> None:
+    """Compare modinfo vermagic with kernelRelease when modinfo is available."""
+    try:
+        out = subprocess.check_output(["modinfo", "-F", "vermagic", str(ko)], text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return
+    expected = entry.get("vermagic") or entry.get("kernelRelease", "")
+    # kernelRelease from uname -r is a prefix of vermagic (which appends SMP/preempt/modversions/aarch64)
+    if expected and expected not in out and not out.startswith(expected.split("-dirty")[0]):
+        fail(errors, f"{entry['id']}: vermagic 不匹配：catalog='{expected}'，KO='{out}'")
+
+
+def main() -> int:
+    errors: list[str] = []
+    if not CATALOG.is_file():
+        print("catalog.json 不存在", file=sys.stderr)
+        return 1
+
+    try:
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        print(f"catalog.json 解析失败：{exc}", file=sys.stderr)
+        return 1
+
+    if data.get("schemaVersion") != 1:
+        fail(errors, f"schemaVersion 必须是 1，实际 {data.get('schemaVersion')!r}")
+    if not isinstance(data.get("entries"), list):
+        fail(errors, "entries 必须是数组")
+        return report(errors)
+
+    seen_ids: set[str] = set()
+    seen_ko: set[str] = set()
+    seen_key: set[tuple[str, str]] = set()
+
+    for i, entry in enumerate(data["entries"]):
+        tag = entry.get("id") or f"entries[{i}]"
+        required = ["id", "name", "device", "kernelRelease", "moduleName", "koPath", "sha256", "size"]
+        for key in required:
+            if key not in entry:
+                fail(errors, f"{tag}: 缺少必填字段 {key}")
+        if any(key not in entry for key in required):
+            continue
+
+        if entry["id"] in seen_ids:
+            fail(errors, f"{tag}: id 重复")
+        seen_ids.add(entry["id"])
+
+        key = (str(entry["device"]).lower(), entry["kernelRelease"].strip())
+        if key in seen_key:
+            fail(errors, f"{tag}: (device, kernelRelease) 重复：{key}")
+        seen_key.add(key)
+
+        if not SAFE_SETTING.match(entry["moduleName"]):
+            fail(errors, f"{tag}: moduleName 不合法")
+        if not isinstance(entry["size"], int) or entry["size"] <= 0:
+            fail(errors, f"{tag}: size 必须是正整数")
+        if not SHA256.match(entry["sha256"]):
+            fail(errors, f"{tag}: sha256 必须是 64 位小写十六进制")
+
+        path = entry["koPath"]
+        if (
+            not isinstance(path, str)
+            or path.startswith("/")
+            or ".." in Path(path).parts
+            or not path.endswith(".ko")
+            or "\\" in path
+        ):
+            fail(errors, f"{tag}: koPath 不合法：{path!r}")
+            continue
+        if path in seen_ko:
+            fail(errors, f"{tag}: koPath 重复：{path}")
+        seen_ko.add(path)
+        if not path.startswith(f"ko/{entry['device'].lower()}/"):
+            fail(errors, f"{tag}: koPath 应位于 ko/{entry['device'].lower()}/ 下")
+
+        ko = ROOT / path
+        if not ko.is_file():
+            fail(errors, f"{tag}: KO 文件不存在：{path}")
+            continue
+        actual = hashlib.sha256(ko.read_bytes()).hexdigest()
+        if actual != entry["sha256"]:
+            fail(errors, f"{tag}: SHA-256 不匹配：期望 {entry['sha256']}，实际 {actual}")
+        if ko.stat().st_size != entry["size"]:
+            fail(errors, f"{tag}: 大小不匹配：期望 {entry['size']}，实际 {ko.stat().st_size}")
+
+        source = entry.get("sourcePath")
+        if source:
+            if source.startswith("/") or ".." in Path(source).parts or not (ROOT / source).is_file():
+                fail(errors, f"{tag}: sourcePath 指向的文件不存在或不安全：{source}")
+
+        for device_doc in (ROOT / "devices" / f"{entry['device']}.md",):
+            if not device_doc.is_file():
+                fail(errors, f"{tag}: 缺少适配说明 devices/{entry['device']}.md")
+
+        params = entry.get("insmodParams", "")
+        if params and not all(SAFE_TOKEN.match(p) for p in params.split()):
+            fail(errors, f"{tag}: insmodParams 含非法字符")
+        hwc = entry.get("restartHwc")
+        if hwc and not SAFE_SETTING.match(hwc):
+            fail(errors, f"{tag}: restartHwc 不合法")
+        vlog = entry.get("verifyLog")
+        if vlog and not re.match(r"^[A-Za-z0-9_./=: -]+$", vlog):
+            fail(errors, f"{tag}: verifyLog 不合法")
+        for s in entry.get("settings", []):
+            if s.get("namespace") not in NAMESPACES or not SAFE_SETTING.match(str(s.get("key", ""))) or not SAFE_SETTING.match(str(s.get("value", ""))):
+                fail(errors, f"{tag}: settings 条目不合法：{s}")
+
+        check_ko_abi(ko, entry, errors)
+
+    return report(errors)
+
+
+def report(errors: list[str]) -> int:
+    if errors:
+        print("校验失败：", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+    print(f"校验通过：{len(json.loads(CATALOG.read_text(encoding='utf-8')).get('entries', []))} 条适配")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

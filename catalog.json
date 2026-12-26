@@ -18,16 +18,52 @@
       "targetClockHz": 1250000000,
       "vendor": "MIUI",
       "settings": [
-        { "namespace": "secure", "key": "miui_refresh_rate", "value": "135" },
-        { "namespace": "secure", "key": "user_refresh_rate", "value": "135" },
-        { "namespace": "system", "key": "is_smart_fps", "value": "0" },
-        { "namespace": "system", "key": "peak_refresh_rate", "value": "135" },
-        { "namespace": "system", "key": "min_refresh_rate", "value": "135" },
-        { "namespace": "global", "key": "user_preferred_refresh_rate", "value": "135" }
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "135"
+        }
       ],
       "restartHwc": "vendor.qti.hardware.display.composer-service",
       "verifyLog": "OC136 IN-PLACE REWRITE",
-      "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，仅修改运行内存，不写分区，重启后失效。"
+      "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区、不安装 KSU 模块，重启后失效。",
+      "status": "verified",
+      "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
+      "sourcePath": "src/oc136b.c",
+      "verifiedOn": "2026-12-26",
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "3.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "com.hm.fps (Display.getRefreshRate) = 135 Hz，熄屏 22s 开屏保持 135 Hz"
     }
   ]
 }
