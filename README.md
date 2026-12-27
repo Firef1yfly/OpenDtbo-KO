@@ -8,6 +8,16 @@
 
 所有 KO 仅在内核运行内存中临时生效，**不写入任何分区、重启后失效**，不提供救砖保证。
 
+## 给想适配的人：先看这五件事
+
+| 你想知道 | 先读 |
+| --- | --- |
+| 原理是什么 | [`PRINCIPLE.md`](PRINCIPLE.md) 第 1–2 节：模式表、时钟链与就地改写 |
+| 利用链是什么 | [`PRINCIPLE.md`](PRINCIPLE.md) 第 3–5 节：从 `su` / `insmod` 到 kprobe、内存改写、HWC 重枚举与验收；实测见 [`devices/onyx.md`](devices/onyx.md) |
+| 应该怎么适配 | [`ADAPTATION.md`](ADAPTATION.md)：可行性判断、取证、挂接点与偏移、目标时序、构建、真机验证 |
+| 怎么提交 | [`CONTRIBUTING.md`](CONTRIBUTING.md)：收录流程、需要改的文件、PR 模板、验收清单 |
+| 注意什么标准 | [`CONTRIBUTING.md`](CONTRIBUTING.md)「收录标准」与字段规范 [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md) |
+
 ## 已收录适配
 
 | 设备 | 代号 | 内核版本 (`uname -r`) | 目标刷新率 / 时钟 | 状态 | 条目 |
@@ -34,10 +44,13 @@ catalog.json            适配索引（App 唯一读取入口）
 profiles/<variant>.json 档位描述文件：已验证的启用配方（分阶段 settings、操作步骤、验收项、恢复策略）
 ko/<device>/<module>.ko 按设备与内核 ABI 编译的 KO 二进制
 src/<module>.c          对应 KO 源码（GPL 合规，便于审计与复核）
+src/memcpy_stub.h       内联 local_memcpy 实现（使 src 可独立编译）
 devices/<device>.md     单机型适配记录：设备信息、ABI、验证证据、注意事项
 tools/validate_catalog.py  索引与二进制一致性校验脚本
-CONTRIBUTING.md         新增/更新适配条目的规范与验收清单
-ADAPTATION.md           KO ABI 约束、构建与真机验证指南
+PRINCIPLE.md            原理与利用链（适配者先读）
+ADAPTATION.md           怎么适配：ABI 约束、取证、构建与真机验证指南
+CONTRIBUTING.md         怎么提交：收录标准、流程与验收清单
+CATALOG_SCHEMA.md       catalog.json 与 profile 的字段规范
 LICENSE                 GPL-2.0
 ```
 
@@ -49,8 +62,11 @@ LICENSE                 GPL-2.0
 python3 tools/validate_catalog.py
 ```
 
-该脚本检查 `schemaVersion`、必填字段、条目与 KO 路径唯一性、路径安全、`sha256` / `size` 与文件实际值一致、
-`vermagic` 与 `kernelRelease` 是否相容。GitHub Actions 在每次 push / PR 时也会执行同一校验。
+该脚本检查 `schemaVersion`、必填字段、条目与 KO 路径唯一性、路径安全、
+`sha256` / `size` 与文件实际值一致、profile 文件与 `profile.sha256` / `profile.size` 一致、
+以及 KO 的 `modinfo vermagic` 与条目 `vermagic` 逐字符一致
+（`vermagic` 与 `kernelRelease` 来源不同、不要求相等，分工见 [`ADAPTATION.md`](ADAPTATION.md)）。
+GitHub Actions 在每次 push / PR 时也会执行同一校验。
 
 ## 相关项目
 

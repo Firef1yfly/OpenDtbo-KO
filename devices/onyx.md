@@ -1,5 +1,7 @@
 # Redmi Turbo 4 Pro (onyx) — 135 Hz 临时屏幕超频
 
+> 本文是单机型适配记录与实测证据。原理与利用链见 [`PRINCIPLE.md`](../PRINCIPLE.md)，适配方法见 [`ADAPTATION.md`](../ADAPTATION.md)。
+
 ## 设备与 ABI
 
 | 项目 | 值 |
@@ -46,7 +48,7 @@
 ## 验证证据（2026-12-27，v3.0 运行时复现）
 
 - 预置 `system peak_refresh_rate/min_refresh_rate=135`、`global user_preferred_refresh_rate=135`、`secure user_refresh_rate=120`；设备解锁、Awake、`com.hm.fps/.hm` 前台
-- `ksud insmod oc136b-v3.0.ko inject=1`；单次 `service call SurfaceFlinger 1035 i32 2` → sleep 1 → `i32 0` → sleep 2 → 立即 `kill composer-service` 一次
+- `insmod oc136b-v3.0.ko inject=1`；单次 `service call SurfaceFlinger 1035 i32 2` → sleep 1 → `i32 0` → sleep 2 → 立即 `kill composer-service` 一次
 - 等用户态软重启（zygote64/SurfaceFlinger/composer-service/system_server 新 PID，约 30–60s）完成后唤醒解锁 → `com.hm.fps` 前台 → `1035 i32 0` 选 mode0 → 写 `secure miui_refresh_rate=135`、`secure user_refresh_rate=135`、`system is_smart_fps=0`
 - 结果：DRM `135vid/90vid/60vid/30vid`，SF `[135.0, 90.0, 60.000004]`，`activeMode=135.00Hz(id=0)`，`baseModeId=1 render(0.0 135.0)`，`FPS cur:135`，`set_mode fps=135 clk_rate=1250000000`，`com.hm.fps` 连续读到 135（偶发 122–126），`Command transfer failed=0`，`failed to find mode` 仅触发期 21 条不再增长
 - 熄屏至 AOD 关闭（`keyevent 26` → 约 30s 后 BL=0）再开屏：BL=1365、CF/DSI=0，解锁后 `com.hm.fps` 仍 135
@@ -57,6 +59,6 @@
 - 仅适用于上述 `device` 与 `kernelRelease` 完全一致的设备；换内核或 OTA 后需重新编译匹配条目。
 - v3.0 运行时：`1035` 只触发一次后立即重启 HWC；**不要连续多次触发**（改写后再次请求 120Hz 会触发 `failed to find mode` 风暴/闪屏）。v3.1 的 REC3 120Hz fallback 可避免该风暴。
 - 写完 3 条 settings 后若 `com.hm.fps` 仍显示 120，做一次熄屏到 AOD 关闭（约 30s）再开屏解锁即可稳定读到 135。
-- 关闭方式：`rmmod oc136b` + 删除 6 条 settings + 重启 HWC；重启手机自动失效。
+- 关闭方式：`rmmod oc136b` + 恢复 settings + 重启 HWC 可结束模块作用；`rmmod` 不会回滚已就地改写的 mode / 时钟，彻底恢复原厂需重启手机（重启后内存改写自动失效）。
 - 不改 `PREFERRED` 标志，不主动调用 vendor 复杂内核函数，避免 modeset 死锁。
 - 不写入任何分区；使用前请自行评估风险。

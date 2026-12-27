@@ -38,7 +38,7 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `vendor` | string | 厂商定制层标识，如 `MIUI` |
 | `settings` | array | `{namespace, key, value}`，namespace 仅 `system`/`secure`/`global`，key 与 value 匹配 `^[A-Za-z0-9_.-]+$` |
 | `restartHwc` | string | 需热重启的显示服务名，匹配 `^[A-Za-z0-9_.-]+$` |
-| `verifyLog` | string | 内核日志成功标记，匹配 `^[A-Za-z0-9_./=:-]+$` |
+| `verifyLog` | string | 内核日志成功标记，匹配 `^[A-Za-z0-9_./=: -]+$`（允许空格，如 `OC136 IN-PLACE REWRITE`；与 `tools/validate_catalog.py` 一致） |
 | `notes` | string | 简短说明 |
 | `profile` | object | 可选。档位描述文件引用 `{path, sha256, size}`，把启用配方从 App 代码搬到数据文件；详见下方「Profile 文件」 |
 
@@ -46,7 +46,7 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `status` | string | `verified` / `experimental` / `deprecated` |
+| `status` | string | `verified` / `experimental` / `deprecated`；语义与标注要求见 [`CONTRIBUTING.md`](CONTRIBUTING.md)「状态语义」 |
 | `fingerprint` | string | 验证时的 `ro.build.fingerprint` |
 | `verifiedOn` | string | 验证日期 `YYYY-MM-DD` |
 | `builtAt` | object | `{date, commit}`，KO 构建/提交时间与来源 commit，供 App 卡片展示与同机型排序 |
@@ -54,8 +54,8 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `sourcePath` | string | 本仓库内源码路径，如 `src/oc136b.c` |
 | `license` | string | SPDX 标识，如 `GPL-2.0-only` |
 | `kernelVersion` | string | 构建所用内核版本（可与 `kernelRelease` 同源） |
-| `moduleVersion` | string | 模块版本 |
-| `vermagic` | string | `modinfo` 输出的 vermagic，用于人工核对 ABI |
+| `moduleVersion` | string | 产品版本（用户视角，如 `3.1`；供 App 卡片展示与同机型排序）；重建 KO 时应同步源码 `MODULE_VERSION`，避免与 `modinfo version` 不一致 |
+| `vermagic` | string | KO 的 `modinfo -F vermagic` 输出，**必填且与 KO 逐字符一致**（`tools/validate_catalog.py` 校验）；是加载 ABI 依据，与 `kernelRelease`（`uname -r`）不同且不要求相等 / 前缀关系：下载匹配用 `kernelRelease`，加载 ABI 用 `vermagic`，详见 [`ADAPTATION.md`](ADAPTATION.md) |
 | `baseFps` | int | 改写前的原始刷新率 |
 | `baseClockHz` | long | 改写前的原始时钟 |
 | `strategy` | string | `in-place-rewrite` / `append-mode` 等 |
@@ -85,7 +85,7 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `schemaVersion` | int | 固定 `1` |
 | `id` | string | profile 唯一标识，建议 `<device>-<feature>-<variant>` |
 | `title` | string | 展示名称 |
-| `status` | string | `verified` / `experimental` / `deprecated` |
+| `status` | string | `verified` / `experimental` / `deprecated`；语义与标注要求见 [`CONTRIBUTING.md`](CONTRIBUTING.md)「状态语义」 |
 | `vendor` | string | 厂商定制层标识，如 `MIUI` |
 | `targetFps` | int | 目标刷新率（Hz） |
 | `targetClockHz` | long | 目标 DSI 时钟（Hz） |
@@ -105,7 +105,6 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `requireAwakeUnlocked` | `promptUnlock` | 要求屏幕点亮且已解锁，必要时提示用户解锁 |
 | `keepAwake` | `enable` | 开关 stay-awake（`svc power stayon`） |
 | `applySettings` | `phase`, `requireAwakeUnlockedForeground` | 按 phase 写入 profile `settings` 中对应条目 |
-| `launchApp` | `package`, `activity` | 前台启动指定组件 |
 | `insmod` | — | 加载条目 `koPath`，参数取 profile `insmodParams` |
 | `surfaceflingerModeTrigger` | `code`, `args`, `delaysMs`, `repeat`, `note` | 调用 `service call SurfaceFlinger <code>`；`repeat` 固定为 `1`，禁止循环触发 |
 | `killProcess` | `process`, `signal`, `immediately` | 向指定进程发信号（如 SIGTERM）重启显示服务 |
@@ -128,6 +127,8 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `appText` | `package`, `pattern`, `expectFps`, `toleranceFps` | 第三方 App 界面刷新率读数 |
 | `noCommandTransferFailed` | — | 无 `Command transfer failed` 计数 |
 | `failedModeCountNotGrowing` | — | `failed to find mode` 计数不再增长 |
+
+> App 不自动跳转第三方 App（无 `launchApp` 操作）；需要前台 App 读数时由用户自行进入。
 
 ## 匹配规则
 

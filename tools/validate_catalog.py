@@ -15,6 +15,8 @@ CATALOG = ROOT / "catalog.json"
 
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9_./=:-]+$")
 SAFE_SETTING = re.compile(r"^[A-Za-z0-9_.-]+$")
+# 内核日志标记可含空格（如 "OC136 IN-PLACE REWRITE"）；与 CATALOG_SCHEMA.md 保持一致。
+SAFE_VERIFY_LOG = re.compile(r"^[A-Za-z0-9_./=: -]+$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 NAMESPACES = {"system", "secure", "global"}
 
@@ -24,15 +26,23 @@ def fail(errors: list[str], msg: str) -> None:
 
 
 def check_ko_abi(ko: Path, entry: dict, errors: list[str]) -> None:
-    """Compare modinfo vermagic with kernelRelease when modinfo is available."""
+    """Strictly compare KO modinfo vermagic with the entry's vermagic field.
+
+    vermagic is the loading ABI baseline (from the target kernel / vendor ko),
+    while kernelRelease is the App download-match key (uname -r). They are not
+    the same string and need not be equal or prefix-related.
+    """
     try:
         out = subprocess.check_output(["modinfo", "-F", "vermagic", str(ko)], text=True, stderr=subprocess.DEVNULL).strip()
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, subprocess.CalledProcessError) as exc:
+        fail(errors, f"{entry['id']}: 无法读取 KO 的 modinfo vermagic：{exc}")
         return
-    expected = entry.get("vermagic") or entry.get("kernelRelease", "")
-    # kernelRelease from uname -r is a prefix of vermagic (which appends SMP/preempt/modversions/aarch64)
-    if expected and expected not in out and not out.startswith(expected.split("-dirty")[0]):
-        fail(errors, f"{entry['id']}: vermagic 不匹配：catalog='{expected}'，KO='{out}'")
+    expected = entry.get("vermagic")
+    if not isinstance(expected, str) or not expected.strip():
+        fail(errors, f"{entry['id']}: 缺少 vermagic 字段（ABI 基线必填）")
+        return
+    if out != expected.strip():
+        fail(errors, f"{entry['id']}: vermagic 不匹配：catalog='{expected.strip()}'，KO='{out}'")
 
 
 def check_profile(entry: dict, tag: str, errors: list[str]) -> None:
@@ -181,7 +191,7 @@ def main() -> int:
         if hwc and not SAFE_SETTING.match(hwc):
             fail(errors, f"{tag}: restartHwc 不合法")
         vlog = entry.get("verifyLog")
-        if vlog and not re.match(r"^[A-Za-z0-9_./=: -]+$", vlog):
+        if vlog and not SAFE_VERIFY_LOG.match(vlog):
             fail(errors, f"{tag}: verifyLog 不合法")
         for s in entry.get("settings", []):
             if s.get("namespace") not in NAMESPACES or not SAFE_SETTING.match(str(s.get("key", ""))) or not SAFE_SETTING.match(str(s.get("value", ""))):

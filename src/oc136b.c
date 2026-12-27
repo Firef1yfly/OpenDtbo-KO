@@ -23,7 +23,7 @@
  *         fail-closed: any scan mismatch aborts before first write.
  *
  * Load:
- *   ksud insmod drmko_inject.ko kallsyms_lookup_name_fn=<addr> [injection_off=0|1]
+ *   insmod oc136b.ko [kallsyms_lookup_name_fn=<addr>] [injection_off=0|1]
  *   optional: display_ptr= stride= modes_off= w_off= h_off= fps_off=
  *             clk_off= priv_off= panel_ptr= panel_cnt_off= (skip scan when given)
  */
