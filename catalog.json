@@ -53,10 +53,10 @@
    "verifyLog": "OC136 IN-PLACE REWRITE",
    "profile": {
     "path": "profiles/onyx-135hz-v3.1.json",
-    "sha256": "1bb838e936f6db135117b16acc2cdf5c79a8ccad44facd8feed7efd004741469",
-    "size": 3318
+    "sha256": "0f24d09a944cd418965117de9b2a2d9274eea3b55fd606f9ceea7ef86cd3c72e",
+    "size": 3176
    },
-   "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，同时在 REC3 保留 120Hz fallback（原生 priv_info/cmd_sets 避免 LP1 冲突）供 dsi_display_find_mode 命中，避免运行时 120Hz 请求触发 find_mode 风暴；同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
+   "notes": "experimental 未验证：勿作为默认；启用前 App 会二次确认。就地改写 120Hz 档为 135Hz / 1250MHz，同时在 REC3 保留 120Hz fallback（原生 priv_info/cmd_sets 避免 LP1 冲突）供 dsi_display_find_mode 命中，避免运行时 120Hz 请求触发 find_mode 风暴；同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
    "status": "experimental",
    "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
    "sourcePath": "src/oc136b.c",
@@ -75,7 +75,7 @@
   },
   {
    "id": "onyx-135hz-oc136b-v3.0",
-   "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频 v3.0",
+   "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频（首选）",
    "device": "onyx",
    "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
    "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
@@ -123,10 +123,10 @@
    "verifyLog": "OC136 IN-PLACE REWRITE",
    "profile": {
     "path": "profiles/onyx-135hz-v3.0.json",
-    "sha256": "452043e1d26d37c92e473836d4baa825a18cfe497865fc2f07577dd7ce3e7e4e",
-    "size": 3171
+    "sha256": "a5577d381cc54b826dc07b4164668c4ee95f6163369692ef34d700ad353e5f68",
+    "size": 3029
    },
-   "notes": "就地改写 120Hz 档为 135Hz / 1250MHz（不保留 120Hz fallback）。2026-12-27 运行时真机验证：insmod inject=1 → 单次 `service call SurfaceFlinger 1035 i32 2` 后 `i32 0` → 立即 kill composer-service → 等用户态重启（约 30–60s）后解锁、com.hm.fps 前台 → 写 6 条 MIUI settings → `1035 i32 0` 选 135 档。不要连续多次 1035 触发：改写后再次请求 120Hz 会触发 failed to find mode 风暴与闪屏。仅修改运行内存，不写分区，重启后失效。",
+   "notes": "首选版本：版本号 3.2 仅用于排序前置，二进制为已验证的 v3.0 构建（SHA 1702244363ee…，33152 B）。就地改写 120Hz 档为 135Hz / 1250MHz（不保留 120Hz fallback）。2026-12-27 运行时真机验证：insmod inject=1 → 单次 `service call SurfaceFlinger 1035 i32 2` 后 `i32 0` → 立即 kill composer-service → 等用户态重启（约 30–60s）后解锁+亮屏 → 写 6 条 MIUI settings（流程不再主动拉起任何第三方 App） → `1035 i32 0` 选 135 档。不要连续多次 1035 触发：改写后再次请求 120Hz 会触发 failed to find mode 风暴与闪屏。仅修改运行内存，不写分区，重启后失效。",
    "status": "verified",
    "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
    "sourcePath": "src/oc136b-v3.0.c",
@@ -137,7 +137,7 @@
    },
    "license": "GPL-2.0-only",
    "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
-   "moduleVersion": "3.0",
+   "moduleVersion": "3.2",
    "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
    "baseFps": 120,
    "baseClockHz": 1110990000,
