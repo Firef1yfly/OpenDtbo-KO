@@ -7,9 +7,11 @@
 
 1. 在 `ko/<device>/` 放入编译好的 `.ko`，在 `src/` 放入对应源码（GPL 合规）。
 2. 在 `catalog.json` 的 `entries` 中追加一条记录，字段说明见 [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md)。
-3. 新增或更新 `devices/<device>.md`，记录设备信息与真机验证证据。
-4. 更新 `README.md` 的「已收录适配」表格。
-5. 运行 `python3 tools/validate_catalog.py`，全部通过后再提交。
+3. 若该条目有已验证的启用配方，在 `profiles/` 下新增档位描述文件（`schemaVersion` / `steps` / `verify` 等，见
+   [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md)），并在条目 `profile` 字段登记 `path`、`sha256`、`size`。
+4. 新增或更新 `devices/<device>.md`，记录设备信息与真机验证证据。
+5. 更新 `README.md` 的「已收录适配」表格。
+6. 运行 `python3 tools/validate_catalog.py`，全部通过后再提交。
 
 ## 强制验收清单
 
@@ -18,6 +20,7 @@
 - [ ] `sha256` 与 `size` 来自实际文件，`koPath` 不以 `/` 开头、不含 `..`、以 `.ko` 结尾
 - [ ] `id`、`koPath`、`(device, kernelRelease, sha256)` 在仓库内唯一；`moduleName` 符合 `[A-Za-z0-9_.-]+`
 - [ ] `insmodParams`、`settings`、`restartHwc` 均为 App 白名单允许的安全字符
+- [ ] 条目带 `profile` 时，`profile.path` 存在且安全，`profile.sha256` / `profile.size` 与文件实际一致，profile JSON 合法且含 `schemaVersion` / `steps` / `verify`
 - [ ] 源码包含 `MODULE_LICENSE("GPL")`，仓库内提供对应 `LICENSE`
 - [ ] 真机验证：加载日志出现 `verifyLog` 标记，目标刷新率由第三方 App 读数确认
 - [ ] 真机验证：熄屏约 20 秒后开屏不回退；关闭模块后系统恢复正常

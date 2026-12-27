@@ -40,6 +40,7 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `restartHwc` | string | 需热重启的显示服务名，匹配 `^[A-Za-z0-9_.-]+$` |
 | `verifyLog` | string | 内核日志成功标记，匹配 `^[A-Za-z0-9_./=:-]+$` |
 | `notes` | string | 简短说明 |
+| `profile` | object | 可选。档位描述文件引用 `{path, sha256, size}`，把启用配方从 App 代码搬到数据文件；详见下方「Profile 文件」 |
 
 ### 溯源与元数据（可选，适配收录仓库推荐填写）
 
@@ -59,6 +60,74 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `baseClockHz` | long | 改写前的原始时钟 |
 | `strategy` | string | `in-place-rewrite` / `append-mode` 等 |
 | `verifyMethod` | string | 真机验证方式与结果摘要 |
+
+## Profile 文件（档位描述）
+
+条目可带 `profile` 字段，指向仓库内的档位描述文件。App 按 profile 的 `steps` 通用解释执行启用流程，
+不再把某一机型的启用步骤硬编码在代码里；无 `profile` 的条目保持旧行为。
+
+```json
+"profile": {
+  "path": "profiles/onyx-135hz-v3.0.json",
+  "sha256": "<该文件 SHA-256>",
+  "size": 3153
+}
+```
+
+- `path`：相对仓库根路径，不以 `/` 开头、不含 `..`、不含反斜杠
+- `sha256` / `size`：profile 文件实际的 SHA-256（64 位小写十六进制）与字节数，
+  `tools/validate_catalog.py` 会逐项核对
+
+### Profile 顶层字段（`schemaVersion = 1`）
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `schemaVersion` | int | 固定 `1` |
+| `id` | string | profile 唯一标识，建议 `<device>-<feature>-<variant>` |
+| `title` | string | 展示名称 |
+| `status` | string | `verified` / `experimental` / `deprecated` |
+| `vendor` | string | 厂商定制层标识，如 `MIUI` |
+| `targetFps` | int | 目标刷新率（Hz） |
+| `targetClockHz` | long | 目标 DSI 时钟（Hz） |
+| `moduleName` | string | 模块名，与条目 `moduleName` 一致 |
+| `insmodParams` | string | `insmod` 参数，与条目 `insmodParams` 一致 |
+| `notes` | string | 可选，补充说明（如未验证原因） |
+| `requirements` | object | `{needsUnlock, needsForegroundApp, needsUserSpaceRestartWait}` 布尔前置条件 |
+| `settings` | array | `{namespace, key, value, phase}`，`phase` 为 `pre`（加载前）或 `post`（用户态重启后） |
+| `steps` | array | 有序步骤列表，见下方 op 表 |
+| `verify` | object | `{checks: [...]}` 验收项列表，见下方校验类型 |
+| `restore` | object | `{rmmod, restoreSettings, rebootRequired}` 恢复策略 |
+
+### `steps[].op` 操作
+
+| op | 字段 | 说明 |
+| --- | --- | --- |
+| `requireAwakeUnlocked` | `promptUnlock` | 要求屏幕点亮且已解锁，必要时提示用户解锁 |
+| `keepAwake` | `enable` | 开关 stay-awake（`svc power stayon`） |
+| `applySettings` | `phase`, `requireAwakeUnlockedForeground` | 按 phase 写入 profile `settings` 中对应条目 |
+| `launchApp` | `package`, `activity` | 前台启动指定组件 |
+| `insmod` | — | 加载条目 `koPath`，参数取 profile `insmodParams` |
+| `surfaceflingerModeTrigger` | `code`, `args`, `delaysMs`, `repeat`, `note` | 调用 `service call SurfaceFlinger <code>`；`repeat` 固定为 `1`，禁止循环触发 |
+| `killProcess` | `process`, `signal`, `immediately` | 向指定进程发信号（如 SIGTERM）重启显示服务 |
+| `waitUserSpaceRestart` | `minSec`, `maxSec`, `watch` | 等待用户态软重启完成，观察进程换新 PID |
+| `verify` | — | 执行 `verify.checks` 全部验收项 |
+| `screenOff` | `keyevent`, `waitAodOff`, `expectBacklight`, `timeoutSec` | 发送按键息屏，可选等待 AOD 关闭与背光读数 |
+| `screenOn` | `keyevent` | 发送按键亮屏 |
+
+### `verify.checks[].type` 校验类型
+
+| type | 字段 | 说明 |
+| --- | --- | --- |
+| `moduleLoaded` | `module` | 模块已出现在 `/proc/modules` |
+| `dmesgContains` | `pattern` | 内核日志包含指定文本 |
+| `drmModesContain` | `expect` | DRM 模式名包含指定文本（如 `135vid`） |
+| `dumpsysDisplayContains` | `pattern` | `dumpsys SurfaceFlinger`/显示信息包含指定文本 |
+| `activeModeFps` | `fps` | SurfaceFlinger 当前 active mode 刷新率 |
+| `baseModeRenderFps` | `fps` | baseMode render 刷新率 |
+| `surfaceflingerFpsCur` | `fps` | SF `FPS cur` 读数 |
+| `appText` | `package`, `pattern`, `expectFps`, `toleranceFps` | 第三方 App 界面刷新率读数 |
+| `noCommandTransferFailed` | — | 无 `Command transfer failed` 计数 |
+| `failedModeCountNotGrowing` | — | `failed to find mode` 计数不再增长 |
 
 ## 匹配规则
 

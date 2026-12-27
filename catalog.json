@@ -51,6 +51,11 @@
       ],
       "restartHwc": "vendor.qti.hardware.display.composer-service",
       "verifyLog": "OC136 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-135hz-v3.1.json",
+        "sha256": "059b161bdaf681d58b7f3cc8ba388a00dd7f5c9e13cf4836c9121ce59e3fcc38",
+        "size": 3300
+      },
       "notes": "就地改写 120Hz 档为 135Hz / 1250MHz，同时在 REC3 保留 120Hz fallback（原生 priv_info/cmd_sets 避免 LP1 冲突）供 dsi_display_find_mode 命中，避免运行时 120Hz 请求触发 find_mode 风暴；同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
       "status": "experimental",
       "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
@@ -116,6 +121,11 @@
       ],
       "restartHwc": "vendor.qti.hardware.display.composer-service",
       "verifyLog": "OC136 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-135hz-v3.0.json",
+        "sha256": "b7e70b3343fb77c98753f5f8e7f9045d1aaf475df85384068f77e7b28c8f3d00",
+        "size": 3153
+      },
       "notes": "就地改写 120Hz 档为 135Hz / 1250MHz（不保留 120Hz fallback）。2026-12-27 运行时真机验证：insmod inject=1 → 单次 `service call SurfaceFlinger 1035 i32 2` 后 `i32 0` → 立即 kill composer-service → 等用户态重启（约 30–60s）后解锁、com.hm.fps 前台 → 写 6 条 MIUI settings → `1035 i32 0` 选 135 档。不要连续多次 1035 触发：改写后再次请求 120Hz 会触发 failed to find mode 风暴与闪屏。仅修改运行内存，不写分区，重启后失效。",
       "status": "verified",
       "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",

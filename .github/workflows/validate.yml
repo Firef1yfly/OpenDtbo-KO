@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "catalog.json"
+      - "profiles/**"
       - "ko/**"
       - "src/**"
       - "devices/**"

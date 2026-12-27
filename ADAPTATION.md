@@ -45,6 +45,8 @@ onyx 的具体结构偏移与验证记录见 [`devices/onyx.md`](devices/onyx.md
 4. 熄屏约 20 秒后开屏，刷新率不回退；
 5. `rmmod` + 清理 settings + 重启 HWC 后系统恢复正常；
 6. 记录验证日期、系统指纹与证据摘要到 `devices/<device>.md`。
+7. 把验证成功的启用配方（分阶段 settings、分步操作、验收项与恢复策略）写入 `profiles/` 档位描述文件，
+   在条目 `profile` 字段登记 `path` / `sha256` / `size`，避免把机型专用流程硬编码进 App。
 
 ## 安全原则
 

@@ -35,6 +35,63 @@ def check_ko_abi(ko: Path, entry: dict, errors: list[str]) -> None:
         fail(errors, f"{entry['id']}: vermagic 不匹配：catalog='{expected}'，KO='{out}'")
 
 
+def check_profile(entry: dict, tag: str, errors: list[str]) -> None:
+    """Validate the optional runtime profile referenced by an entry."""
+    profile = entry.get("profile")
+    if profile is None:
+        return
+    if not isinstance(profile, dict):
+        fail(errors, f"{tag}: profile 必须是对象")
+        return
+
+    path = profile.get("path")
+    if (
+        not isinstance(path, str)
+        or not path
+        or path.startswith("/")
+        or ".." in Path(path).parts
+        or "\\" in path
+    ):
+        fail(errors, f"{tag}: profile.path 不合法：{path!r}")
+        return
+    profile_path = ROOT / path
+    if not profile_path.is_file():
+        fail(errors, f"{tag}: profile 文件不存在：{path}")
+        return
+
+    expected_sha = profile.get("sha256")
+    if not isinstance(expected_sha, str) or not SHA256.match(expected_sha):
+        fail(errors, f"{tag}: profile.sha256 必须是 64 位小写十六进制")
+    else:
+        actual = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+        if actual != expected_sha:
+            fail(errors, f"{tag}: profile SHA-256 不匹配：期望 {expected_sha}，实际 {actual}")
+
+    expected_size = profile.get("size")
+    if not isinstance(expected_size, int) or expected_size <= 0:
+        fail(errors, f"{tag}: profile.size 必须是正整数")
+    elif profile_path.stat().st_size != expected_size:
+        fail(errors, f"{tag}: profile 大小不匹配：期望 {expected_size}，实际 {profile_path.stat().st_size}")
+
+    try:
+        profile_doc = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        fail(errors, f"{tag}: profile JSON 解析失败：{exc}")
+        return
+    if not isinstance(profile_doc, dict):
+        fail(errors, f"{tag}: profile 顶层必须是对象")
+        return
+    for field in ("schemaVersion", "steps", "verify"):
+        if field not in profile_doc:
+            fail(errors, f"{tag}: profile 缺少字段 {field}")
+    if "schemaVersion" in profile_doc and profile_doc.get("schemaVersion") != 1:
+        fail(errors, f"{tag}: profile.schemaVersion 必须是 1，实际 {profile_doc.get('schemaVersion')!r}")
+    if "steps" in profile_doc and not isinstance(profile_doc.get("steps"), list):
+        fail(errors, f"{tag}: profile.steps 必须是数组")
+    if "verify" in profile_doc and not isinstance(profile_doc.get("verify"), dict):
+        fail(errors, f"{tag}: profile.verify 必须是对象")
+
+
 def main() -> int:
     errors: list[str] = []
     if not CATALOG.is_file():
@@ -129,6 +186,8 @@ def main() -> int:
         for s in entry.get("settings", []):
             if s.get("namespace") not in NAMESPACES or not SAFE_SETTING.match(str(s.get("key", ""))) or not SAFE_SETTING.match(str(s.get("value", ""))):
                 fail(errors, f"{tag}: settings 条目不合法：{s}")
+
+        check_profile(entry, tag, errors)
 
         check_ko_abi(ko, entry, errors)
 

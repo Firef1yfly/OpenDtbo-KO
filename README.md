@@ -23,13 +23,15 @@
 2. `kernelRelease` 必须与 `uname -r` **完全一致**。KO 的 `vermagic`、KCFI type-ID、符号 CRC 与
    `struct module` 布局均绑定具体内核构建，同机型不同内核版本也不能混用。
 3. `koPath` 指向的二进制必须满足 `sha256` 与 `size` 双重校验；App 先写临时文件，校验通过后才缓存使用。
-4. `settings` / `restartHwc` 描述厂商刷新率设置与显示服务重启，按条目顺序执行，关闭时清理所写设置。
+4. 条目可带 `profile` 字段引用 `profiles/` 下的档位描述文件（启用配方：分阶段 settings、有序操作步骤、验收项与恢复策略）；
+   App 按 profile 通用解释执行，不再硬编码某一机型的启用流程。无 `profile` 时回退旧的 `settings` / `restartHwc` 行为。
 5. `insmodParams` 仅允许白名单字符；App 侧对全部命令参数做严格校验。
 
 ## 目录结构
 
 ```text
 catalog.json            适配索引（App 唯一读取入口）
+profiles/<variant>.json 档位描述文件：已验证的启用配方（分阶段 settings、操作步骤、验收项、恢复策略）
 ko/<device>/<module>.ko 按设备与内核 ABI 编译的 KO 二进制
 src/<module>.c          对应 KO 源码（GPL 合规，便于审计与复核）
 devices/<device>.md     单机型适配记录：设备信息、ABI、验证证据、注意事项
