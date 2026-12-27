@@ -57,7 +57,7 @@
 ## 注意事项
 
 - 仅适用于上述 `device` 与 `kernelRelease` 完全一致的设备；换内核或 OTA 后需重新编译匹配条目。
-- v3.0 运行时：`1035` 只触发一次后立即重启 HWC；**不要连续多次触发**（改写后再次请求 120Hz 会触发 `failed to find mode` 风暴/闪屏）。v3.1 的 REC3 120Hz fallback 可避免该风暴。
+- v3.0 运行时：`1035` 只触发一次后立即重启 HWC；**禁止连续多次触发**（改写后再次请求 120Hz 会触发 `failed to find mode` 风暴/闪屏）。v3.1 的 REC3 120Hz fallback 可避免该风暴。
 - 写完 3 条 settings 后若 `com.hm.fps` 仍显示 120，做一次熄屏到 AOD 关闭（约 30s）再开屏解锁即可稳定读到 135。
 - 关闭方式：`rmmod oc136b` + 恢复 settings + 重启 HWC 可结束模块作用；`rmmod` 不会回滚已就地改写的 mode / 时钟，彻底恢复原厂需重启手机（重启后内存改写自动失效）。
 - 不改 `PREFERRED` 标志，不主动调用 vendor 复杂内核函数，避免 modeset 死锁。

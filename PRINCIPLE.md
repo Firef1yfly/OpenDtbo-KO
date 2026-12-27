@@ -1,149 +1,112 @@
 # 原理与利用链
 
-给想适配新机型的人：先用本文弄明白「为什么可行、每一步在干什么」，再按
-[`ADAPTATION.md`](ADAPTATION.md) 动手，按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 提交。
+本文说明本仓库内核模块（KO）的工作机制、内存改写路径与适用边界。文中符号名、结构偏移、时钟参数、settings 键和操作步骤均取自 onyx（Redmi Turbo 4 Pro，内核 6.6.118）的已验证实现，仅对应这一内核构建；其他机型或内核版本需要重新确认。
 
-> 下文出现的符号名、结构偏移、时钟数值、settings 键与验证步骤都来自 **onyx
-> （Redmi Turbo 4 Pro，内核 6.6.118）的已验证实现**，是参考实现而不是通用常量。
-> 换机型、换内核或同机型换 OTA 后，这些值**必须重新取证**。
+## 1. 基本原理
 
-## 1. 原理一句话
+本仓库通过修改内核中 `msm_drm` 显示驱动持有的面板模式表实现刷新率提升：将已有模式的刷新率、DSI 时钟及相关 PLL 时钟改为目标值，再由用户态刷新率设置和 HWC / SurfaceFlinger 的模式重枚举选用该模式。
 
-不写分区、不改内核镜像、不刷机：只在内核**运行内存**里，把高通 `msm_drm`
-显示驱动持有的某个面板显示模式，从原来的刷新率 / 时钟**原地改写**成目标值；
-再让用户态（厂商刷新率设置 + 重启 HWC / SurfaceFlinger 重新枚举）选中这个模式。
-模块卸载或设备重启后改动消失。
+改动只存在于内核运行内存，不写入分区，不修改内核镜像或 DTBO。模块卸载或设备重启后改动失效。
 
-## 2. 涉及的关键对象
+采用就地改写而非追加新模式的原因：系统 baseMode、刷新率设置和熄屏后的模式重载都基于原有模式列表进行选择。若保留原档并追加更高档，系统仍可能回退到原档；改写原有最高档可以避免该问题。
 
-| 对象 | 作用 | onyx 参考偏移 / 值 |
+## 2. 数据结构
+
+| 对象 / 字段 | onyx 偏移或取值 | 说明 |
 | --- | --- | --- |
-| `dsi_display` | 主显示实例，`dsi_display_set_mode()` 的第一个参数 | — |
-| `dsi_display.modes` | `dsi_display_mode` 数组指针 | `+0x318`（`u64`） |
-| `dsi_display.panel` | 面板对象指针 | `+0x108`（`u64`） |
-| `panel` 模式数量 | 数组里有效的模式条数 | `+0x5ac`（`u32`，onyx 为 `4`） |
-| `dsi_display_mode` 数组 | 每个模式一条记录，步长 `0xd8` | REC0=120Hz、REC1=90Hz、REC2=60Hz、REC3=30Hz |
-| `dsi_display_mode` timing/porch | 分辨率、HFP/HBP/VFP/VBP 等；超频时**保持不动** | `+0x00 .. +0x2b` |
-| `mode.refresh_rate` | 刷新率（Hz，`u32`） | `+0x2c`，源值 `120` → 目标 `135` |
-| `mode.clk_rate_hz` | 该模式的 DSI bit clock（`u64`） | `+0x30`，`1110990000` → `1250000000` |
-| `mode.priv_info` | 该模式私有数据指针（含真实 PLL 时钟、`cmd_sets` 等） | `+0xd0`（`u64`） |
-| `priv_info` 时钟 | 实际驱动 PLL 的时钟源（`u64`） | `+0xf78`，`1110990000` → `1250000000` |
-| DRM 模式 `clock` | SurfaceFlinger 看到的像素时钟 | `468211` → `526737` kHz（×135/120） |
-| DRM 模式 `name` | 模式名，DRM / SF 侧展示与匹配用 | `120vid` → `135vid` |
+| `dsi_display.modes` | `+0x318`（`u64`） | `dsi_display_mode` 数组指针 |
+| `dsi_display.panel` | `+0x108`（`u64`） | 面板对象指针 |
+| `dsi_display.connector` | `+0x10`（`u64`） | DRM connector 指针 |
+| panel 模式数量 | `+0x5ac`（`u32`） | onyx 为 `4` |
+| `dsi_display_mode` 记录步长 | `0xd8` | onyx 四条记录依次为 120 / 90 / 60 / 30 Hz |
+| `dsi_display_mode` timing / porch | `+0x00 .. +0x2b` | 分辨率与 HFP / HBP / VFP / VBP，改写时保持不变 |
+| `mode.refresh_rate` | `+0x2c`（`u32`） | 刷新率（Hz），源值 `120`，目标 `135` |
+| `mode.clk_rate_hz` | `+0x30`（`u64`） | DSI bit clock，`1110990000` → `1250000000` |
+| `mode.priv_info` | `+0xd0`（`u64`） | 模式私有数据指针 |
+| `priv_info` 时钟 | `+0xf78`（`u64`） | 实际驱动 PLL 的时钟源，`1110990000` → `1250000000` |
+| DRM 模式 `clock` | `468211` → `526737` kHz | 像素时钟，按 135 / 120 换算 |
+| DRM 模式 `name` | `120vid` → `135vid` | DRM / SurfaceFlinger 侧的模式名 |
 
-结构关系：
+模式选择与显示配置的路径如下：
 
-- 内核里真正决定「面板怎么出图」的是 `dsi_display.modes[]` 里的 `dsi_display_mode`：
-  timing/porch + fps + DSI bit clock + `priv_info`；
-- DRM / SurfaceFlinger 看到的是由 vendor 模式转换出来的 `drm_display_mode`
-  （clock、name 等），两者必须同步改；
-- 用户态选择链：厂商刷新率设置 → HWC / SurfaceFlinger 请求模式 →
-  `dsi_display_set_mode(display, mode)` → 驱动按该模式的 timing / clk 配 DSI / PHY / PLL。
+- 内核根据 `dsi_display.modes[]` 中的 `dsi_display_mode` 配置 timing、刷新率、DSI bit clock 和 `priv_info`；
+- DRM / SurfaceFlinger 使用由厂商模式转换得到的 `drm_display_mode`（clock、name 等），两组数据需要同步修改；
+- 用户态依次通过厂商刷新率设置、HWC / SurfaceFlinger 请求模式，调用内核
+  `dsi_display_set_mode(display, mode)`，由驱动按该模式配置 DSI、PHY 与 PLL。
 
-## 3. 利用链（onyx v3.0 已验证版本）
+## 3. 利用链
 
-总链：
+### 3.1 进入内核与捕获参数
 
-```text
-root/su 通道 → insmod 匹配 ABI 的 KO（只改运行内存，重启失效）
-  → register_kprobe(symbol_name="dsi_display_set_mode") 取得 dsi_display *
-  → 在 kprobe pre_handler 中只读筛选源模式（fps==120 && clk==1110990000）
-  → schedule_work() 推迟到进程上下文
-  → fail-closed 二次校验（count / ksize / 指针合理）
-  → 原地改写 REC0：fps 120→135、clk 1110.99→1250 MHz、priv_info 时钟同步
-  → 更新 DRM mode（clock 468211→526737、name 120vid→135vid）+ hotplug
-  → 用户态写厂商 settings、按 profile 触发一次模式切换并重启 HWC
-  → SurfaceFlinger 选中 135Hz → 第三方 App 读 Display.getRefreshRate() 验收
-```
+App 通过设备上已有的 `su` 通道加载 KO。模块必须与目标内核 ABI 匹配（`vermagic`、符号 CRC、KCFI type-ID、`struct module` 布局），否则加载失败或导致内核异常；ABI 要求见 [`ADAPTATION.md`](ADAPTATION.md)。
 
-逐段说明：
+onyx 上 `kptr_restrict=2`，kallsyms 地址不可见，因此模块不依赖符号地址，而是通过 `register_kprobe` 按符号名挂钩 `dsi_display_set_mode`，由内核解析地址。arm64 调用约定下：
 
-1. **入口**：App 通过设备上用户已授予的 `su` 通道临时 `insmod` 本仓库 KO。
-   KO 必须与目标内核 ABI 精确匹配（`vermagic`、符号 CRC、KCFI type-ID、
-   `struct module` 布局），否则加载失败或直接崩溃，详见
-   [`ADAPTATION.md`](ADAPTATION.md)。
-2. **拿 `dsi_display *` 与当前模式**：onyx 上 `kptr_restrict=2`，kallsyms 地址不可见，
-   因此不依赖导出符号地址，而是 `register_kprobe` 按**符号名**挂钩
-   `dsi_display_set_mode`（内核解析地址）；arm64 ABI 下：
-   - `regs->regs[0]` = `struct dsi_display *`
-   - `regs->regs[1]` = 本次要设置的 `struct dsi_display_mode *`
+- `regs->regs[0]`：`struct dsi_display *`
+- `regs->regs[1]`：本次设置的 `struct dsi_display_mode *`
 
-   触发条件是系统发生一次模式切换（切换刷新率 / 亮灭屏 / 重启 HWC 等）。
-3. **只读筛选（fail-closed）**：pre_handler 先读取 `mode+0x2c` 的 fps 与 `mode+0x30`
-   的 clk，只有 `fps==120` 且 `clk==1110990000` 才继续；否则直接 `return 0`，不做任何写入。
-   再从 `display+0x318` 取 modes 数组、`display+0x108` 取 panel 并读出模式数量，
-   校验数量与 `ksize(arr)` 足够覆盖记录数组、指针高地址且对齐。任何一项不符就放弃注入。
-4. **推迟到进程上下文**：kprobe handler 处于抢占关闭上下文，不能在那里分配内存、睡眠或
-   注销 kprobe（`unregister_kprobe` 会 `synchronize_rcu`，在 handler 里会 panic）。
-   handler 只记录需要的指针并用 `schedule_work()` 排队；真正改写放在 workqueue 里，
-   并用原子标志保证只调度/注入一次。
-5. **安全读**：读取任何可疑内核指针都用 `copy_from_kernel_nofault()`，读失败即退出；
-   每个要改的字段在写入前都重新核对源值，不匹配就不写。
-6. **原地改写 REC0**（in-place rewrite）：
-   - `mode+0x2c`：`120` → `135`
-   - `mode+0x30`：`1110990000` → `1250000000`
-   - `mode+0xd0` 指向的 `priv_info`，其 `+0xf78` 先核对原值 `1110990000`，再写 `1250000000`
-   - 不改 resolution / porch / VFP（保持 timing 不变，只提升时钟和刷新率）；
-   - 不改 DRM `PREFERRED` 标志（改它会引发不可预期的模式选择和重启异常）。
+挂钩在系统执行模式切换时触发，例如切换刷新率、亮灭屏或重启 HWC。
 
-   为什么**原地改写**而不是追加一条新档：系统的 baseMode、用户刷新率设置、熄屏重载
-   都会按原有模式列表重新选档；若原 120Hz 档还在，追加的 135Hz 档容易被忽略或回退到 120Hz。
-   把原来那一档就地改成目标档，系统才会「以为」它还是原来那档并真正锁住它。
-   （onyx v3.1 另外尝试用 REC3 保留 120Hz fallback，见第 4 节与 `devices/onyx.md`。）
-7. **同步 DRM 侧并通知重新枚举**：从 `display+0x10` 取 DRM connector、其 `+0` 取
-   `drm_device`，遍历 connector 上的 DRM mode 链表，找到 clock 为 `468211` kHz 的项，
-   把 clock 改为 `526737` kHz、name 改为 `1280x2772x135vid`，再调用
-   `drm_kms_helper_hotplug_event(drm_dev)` 让 DRM 重新上报模式。
-8. **用户态选中**：写厂商刷新率设置（onyx 的 6 条 settings 见
-   [`catalog.json`](catalog.json)），再按已验证的
-   [`profiles/onyx-135hz-v3.0.json`](profiles/onyx-135hz-v3.0.json) 执行：
-   前置 settings → `insmod` → **单次**调用 SurfaceFlinger `1035` 选择模式 →
-   立刻 SIGTERM 重启 HWC → 等待用户态软重启（zygote64 / SurfaceFlinger / system_server
-   换新 PID，约 30–90 秒）→ 唤醒解锁后再调用一次 `1035` 选 mode0 → 写后置 settings →
-   跑 verify 检查项 → 熄屏等 AOD 关闭再开屏复核。
-   - **`1035` 只触发一次，禁止循环触发**：v3.0 改写后再次请求 120Hz 会触发
-     `failed to find mode` 风暴，表现为闪屏/黑屏。
-   - 这些步骤写在 profile JSON 里由 App 通用解释执行，不要硬编码进 App；
-     字段规范见 [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md)。
-9. **验收**：以第三方 App（如 `com.hm.fps` 读取 `Display.getRefreshRate()`）读数为准，
-   不以模块自身日志自证。onyx 实测同时核对：dmesg 出现 `OC136 IN-PLACE REWRITE`
-   与 `set_mode ... clk_rate=1250000000`、DRM modes 含 `135vid`、
-   `dumpsys SurfaceFlinger` 的 `activeMode` / `baseMode render` 为 135、
-   `failed to find mode` 不增长、`Command transfer failed` 为 0；
-   完整证据与数值见 [`devices/onyx.md`](devices/onyx.md)。
+### 3.2 只读筛选与延迟执行
 
-## 4. v3.1 的差异（实验性，勿照抄为默认）
+kprobe pre_handler 先读取 `mode+0x2c` 的刷新率与 `mode+0x30` 的时钟，只有 `fps == 120` 且 `clk == 1110990000` 时才继续，否则直接返回，不执行写入。随后从 `display+0x318` 读取模式数组，从 `display+0x108` 读取 panel 并取得模式数量，校验数量、`ksize(arr)` 对数组的覆盖范围以及指针有效性（高地址、对齐）。任一条件不满足即中止注入。
 
-v3.1（`onyx-135hz-oc136b`，状态 `experimental`）在 REC3（原 30Hz 槽）保留一个
-120Hz / 1110.99MHz fallback：只把 REC0 的 timing/porch（`0x00..0x2b`）拷进 REC3，
-保留 REC3 **原生的 `priv_info` / `cmd_sets`**，使 `dsi_display_find_mode(fps=120)` 能命中，
-避免运行时 120Hz 请求触发 `failed to find mode` 风暴。
+实际改写不在 kprobe handler 中执行。handler 运行于抢占关闭上下文，不能分配内存、睡眠或注销 kprobe（`unregister_kprobe` 会调用 `synchronize_rcu`，在 handler 内会导致内核崩溃）。handler 只保存所需指针并调用 `schedule_work()`，改写由工作队列在进程上下文完成；原子标志保证只调度、注入一次。
 
-它 2026-12-27 复测在「息屏 → AOD 关闭 → 开屏」路径出现 S1 黑屏
-（`Command transfer failed` 0→28），因此标为实验性，默认推荐仍是 v3.0。
-这说明：**fallback 槽位的私有命令序列与时钟必须与模式自身一致**，只拷 timing 并不意味着
-低功耗（LP）命令路径安全；新机型不要直接套用这个 fallback 设计。
+读取可疑内核地址统一使用 `copy_from_kernel_nofault()`，读取失败即退出。每个待修改字段在写入前重新核对源值，不匹配则不写。
 
-## 5. 这条利用链成立的前提与边界
+### 3.3 内存改写
 
-- 设备可加载第三方内核模块（`su` + `insmod` 可用），且 KO 与目标内核 ABI 精确匹配；
-- 驱动把面板模式表放在可写的运行内存里，且用户态设置能改变其选档行为；
-- 面板 + DDIC + PHY 能稳定承受目标时序与时钟——目标值是硬件能力问题，必须真机逐档验证，
-  不能把 onyx 的 1250MHz / 135Hz 当作通用值；
-- 不持久化：改动只在运行内存中，重启后恢复；会改动的厂商 settings 需按 profile 记录恢复方式；
-- 风险：内核模块运行在 ring 0，偏移错误、竞态或时序超限都可能导致黑屏、死机或重启。
-  只在可恢复的设备上验证，并遵守 [`ADAPTATION.md`](ADAPTATION.md) 的安全约束。
+修改的字段：
 
-## 6. 适配者需要替换的内容
+- `mode+0x2c`：`120` → `135`
+- `mode+0x30`：`1110990000` → `1250000000`
+- `mode+0xd0` 指向的 `priv_info`：核对 `+0xf78` 原值为 `1110990000` 后写入 `1250000000`
+- 不修改分辨率、porch 与 VFP，仅提高时钟和刷新率
+- 不修改 DRM `PREFERRED` 标志，避免模式选择和重启异常
 
-| 类别 | onyx 参考 | 换机型/内核时要做什么 |
+### 3.4 DRM 同步与用户态重枚举
+
+从 `display+0x10` 取得 DRM connector，从 connector 取得 `drm_device`，在 connector 的 DRM mode 链表中查找 clock 为 `468211` kHz 的模式，将其 clock 改为 `526737` kHz、name 改为 `1280x2772x135vid`，然后调用 `drm_kms_helper_hotplug_event(drm_dev)` 通知 DRM 重新上报模式。
+
+用户态按已验证的 [`profiles/onyx-135hz-v3.0.json`](profiles/onyx-135hz-v3.0.json) 执行：写入 6 条厂商刷新率 settings（见 `catalog.json`），前置 settings → `insmod` → 单次调用 SurfaceFlinger `1035` 选择模式 → 立即以 SIGTERM 重启 HWC → 等待用户态软重启（zygote64 / SurfaceFlinger / system_server 切换为新 PID，约 30–90 秒）→ 唤醒解锁后再次调用 `1035` 选择 mode0 → 写入后置 settings → 执行 verify 检查 → 熄屏至 AOD 关闭再开屏复核。
+
+SurfaceFlinger `1035` 只能触发一次，不能循环调用。v3.0 在改写后再次请求 120Hz 会触发 `failed to find mode` 风暴，表现为闪屏或黑屏。上述流程由 profile JSON 描述，由 App 通用解释执行，不硬编码在 App 中；字段定义见 [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md)。
+
+### 3.5 验证
+
+以第三方 App（如 `com.hm.fps` 读取 `Display.getRefreshRate()`）的读数为准，模块自身日志不作为生效依据。onyx 同时核对以下项目：
+
+- dmesg 出现 `OC136 IN-PLACE REWRITE` 与 `set_mode ... clk_rate=1250000000`
+- DRM modes 包含 `135vid`
+- `dumpsys SurfaceFlinger` 的 `activeMode` 与 `baseMode render` 为 135
+- `failed to find mode` 计数不再增长，`Command transfer failed` 为 0
+
+完整证据见 [`devices/onyx.md`](devices/onyx.md)。
+
+## 4. v3.1 变体
+
+v3.1（条目 `onyx-135hz-oc136b`，状态 `experimental`）在 REC3（原 30Hz 槽位）保留 120Hz / 1110.99MHz 的 fallback：将 REC0 的 timing / porch（`0x00..0x2b`）复制到 REC3，保留 REC3 原生的 `priv_info` / `cmd_sets`，使 `dsi_display_find_mode(fps=120)` 能够命中，避免运行时 120Hz 请求引发 `failed to find mode` 风暴。
+
+该版本在 2026-12-27 复测中于「息屏 → AOD 关闭 → 开屏」路径出现 S1 黑屏（`Command transfer failed` 从 0 增至 28），因此标为实验性，默认推荐版本仍为 v3.0。该结果表明：fallback 槽位的私有命令序列与时钟必须与模式本身匹配，仅复制 timing 不能保证低功耗路径安全；新机型不应直接套用此 fallback 设计。
+
+## 5. 适用条件与边界
+
+- 设备可通过 `su` 加载第三方内核模块，且 KO 与目标内核 ABI 精确匹配；
+- 驱动将面板模式表保存在可写的运行内存中，用户态设置能够改变其选档行为；
+- 面板、DDIC 与 PHY 能稳定承受目标时序与时钟。目标值取决于硬件能力，需要真机逐档验证，onyx 的 1250MHz / 135Hz 不适用于其他面板；
+- 改动不持久化，重启后恢复；被修改的厂商 settings 需按 profile 记录的方式恢复；
+- 风险：内核模块运行在 ring 0，偏移错误、竞态或时序超限均可能导致黑屏、死机或重启。验证应在可恢复的设备上进行，并遵守 [`ADAPTATION.md`](ADAPTATION.md) 的安全约束。
+
+## 6. 移植时需要替换的内容
+
+| 类别 | onyx 参考实现 | 新机型 / 新内核需要确认的内容 |
 | --- | --- | --- |
-| 挂接点 | kprobe `dsi_display_set_mode`，`x0=display`、`x1=mode` | 在目标 `msm_drm` 中重新选一个带 `dsi_display *` / mode 指针的调用点并核对 ABI |
-| 结构偏移/步长 | `modes@+0x318`、`panel@+0x108`、`count@panel+0x5ac`、步长 `0xd8`、`priv_clk@+0xf78` 等 | 用目标内核源码/BTF/反汇编重新推导，并在真机用只读探针核对 |
-| 源/目标时序 | 120Hz / 1110.99MHz → 135Hz / 1250MHz | 依据目标面板能力重新选值并逐档验证稳定性 |
-| DRM 同步 | clock `468211`→`526737` kHz、name `120vid`→`135vid` | 确认目标内核是否需要更新 DRM mode / hotplug，并重算 clock |
-| 用户态配方 | 6 条 settings + HWC 服务 + 单次 `1035` 触发等（profile） | 实测目标系统的设置键、服务和触发方式，写入 `profiles/*.json` |
-| fallback/恢复 | 重启清除内存改写；rmmod 只取消 hook | 按目标内核行为设计回滚方式，并在 `devices/<device>.md` 写明 |
+| 挂接点 | kprobe `dsi_display_set_mode`，`x0=display`、`x1=mode` | 在目标 `msm_drm` 中选择带 `dsi_display *` 或 mode 指针的调用点，并核对参数寄存器 |
+| 结构偏移 / 步长 | `modes@+0x318`、`panel@+0x108`、`count@panel+0x5ac`、步长 `0xd8`、`priv_clk@+0xf78` 等 | 依据目标内核源码 / BTF / 反汇编重新推导，并用只读探针在真机核对 |
+| 源 / 目标时序 | 120Hz / 1110.99MHz → 135Hz / 1250MHz | 按目标面板能力选值，并逐档验证稳定性 |
+| DRM 同步 | clock `468211`→`526737` kHz、name `120vid`→`135vid` | 确认目标内核是否需要更新 DRM mode / hotplug，并重新计算 clock |
+| 用户态配方 | 6 条 settings、HWC 服务、单次 `1035` 触发等（profile） | 实测目标系统的设置键、服务名与触发方式，写入 `profiles/*.json` |
+| fallback / 恢复 | 重启清除内存改写；rmmod 不还原就地改写 | 按目标内核行为设计回滚方式，并记录到 `devices/<device>.md` |
 
-动手步骤、构建要求、真机验证与常见坑见 [`ADAPTATION.md`](ADAPTATION.md)；
-收录与提交标准见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+适配流程、构建要求、真机验证与已知问题见 [`ADAPTATION.md`](ADAPTATION.md)；收录与提交要求见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。

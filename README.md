@@ -8,15 +8,15 @@
 
 所有 KO 仅在内核运行内存中临时生效，**不写入任何分区、重启后失效**，不提供救砖保证。
 
-## 给想适配的人：先看这五件事
+## 文档
 
-| 你想知道 | 先读 |
+| 文档 | 内容 |
 | --- | --- |
-| 原理是什么 | [`PRINCIPLE.md`](PRINCIPLE.md) 第 1–2 节：模式表、时钟链与就地改写 |
-| 利用链是什么 | [`PRINCIPLE.md`](PRINCIPLE.md) 第 3–5 节：从 `su` / `insmod` 到 kprobe、内存改写、HWC 重枚举与验收；实测见 [`devices/onyx.md`](devices/onyx.md) |
-| 应该怎么适配 | [`ADAPTATION.md`](ADAPTATION.md)：可行性判断、取证、挂接点与偏移、目标时序、构建、真机验证 |
-| 怎么提交 | [`CONTRIBUTING.md`](CONTRIBUTING.md)：收录流程、需要改的文件、PR 模板、验收清单 |
-| 注意什么标准 | [`CONTRIBUTING.md`](CONTRIBUTING.md)「收录标准」与字段规范 [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md) |
+| [`PRINCIPLE.md`](PRINCIPLE.md) | 原理与利用链：模式表结构、kprobe 入口、内存改写、DRM 同步与适用条件 |
+| [`ADAPTATION.md`](ADAPTATION.md) | 适配流程：信息采集、偏移确认、时序选择、构建、真机验证与恢复 |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 收录要求、提交流程、PR 模板与验收清单 |
+| [`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md) | `catalog.json` 与 profile 的字段规范 |
+| [`devices/onyx.md`](devices/onyx.md) | onyx 单机型记录与实测证据 |
 
 ## 已收录适配
 
@@ -48,8 +48,8 @@ src/memcpy_stub.h       内联 local_memcpy 实现（使 src 可独立编译）
 devices/<device>.md     单机型适配记录：设备信息、ABI、验证证据、注意事项
 tools/validate_catalog.py  索引与二进制一致性校验脚本
 PRINCIPLE.md            原理与利用链（适配者先读）
-ADAPTATION.md           怎么适配：ABI 约束、取证、构建与真机验证指南
-CONTRIBUTING.md         怎么提交：收录标准、流程与验收清单
+ADAPTATION.md           适配流程：ABI 约束、取证、构建与真机验证指南
+CONTRIBUTING.md         收录要求、提交流程与验收清单
 CATALOG_SCHEMA.md       catalog.json 与 profile 的字段规范
 LICENSE                 GPL-2.0
 ```
