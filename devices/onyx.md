@@ -13,7 +13,7 @@
 
 ## 适配条目
 
-- 已验证（v3.1）：ID `onyx-135hz-oc136b`，`ko/onyx/oc136b.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)；REC3 保留 120Hz / 1110.99MHz fallback
+- 未验证（v3.1，实验性）：ID `onyx-135hz-oc136b`，`ko/onyx/oc136b.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)；REC3 保留 120Hz / 1110.99MHz fallback。2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），不作为已验证版本
 - 已验证（v3.0）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/oc136b-v3.0.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，运行时需按「注意事项」一次性触发并立即重启 HWC
 - 加载参数：`insmod <koPath> inject=1`
 
@@ -35,7 +35,7 @@
 `system peak_refresh_rate=135`、`system min_refresh_rate=135`、`global user_preferred_refresh_rate=135`。
 其中真正锁定 baseMode 的是 `secure` 下的两项。
 
-## 验证证据（2026-12-26）
+## 历史测试记录（2026-12-26，v3.1）
 
 - 内核日志出现 `OC136 IN-PLACE REWRITE`，`set_mode` 日志 `fps=135 clk=1250000000`
 - `com.hm.fps`（读取 `Display.getRefreshRate()`）读到 **135 Hz**
