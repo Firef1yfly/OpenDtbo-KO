@@ -122,9 +122,9 @@ App 使用 `ignoreUnknownKeys = true` 解析，因此可新增字段而不破坏
 | `dmesgContains` | `pattern` | 内核日志包含指定文本 |
 | `drmModesContain` | `expect` | DRM 模式名包含指定文本（如 `135vid`） |
 | `dumpsysDisplayContains` | `pattern` | `dumpsys SurfaceFlinger`/显示信息包含指定文本 |
-| `activeModeFps` | `fps` | SurfaceFlinger 当前 active mode 刷新率 |
-| `baseModeRenderFps` | `fps` | baseMode render 刷新率 |
-| `surfaceflingerFpsCur` | `fps` | SF `FPS cur` 读数 |
+| `activeModeFps` | `expectFps` | SurfaceFlinger 当前 active mode 刷新率 |
+| `baseModeRenderFps` | `expectFps` | baseMode render 刷新率 |
+| `surfaceflingerFpsCur` | `expectFps` | SF `FPS cur` 读数 |
 | `appText` | `package`, `pattern`, `expectFps`, `toleranceFps` | 第三方 App 界面刷新率读数 |
 | `noCommandTransferFailed` | — | 无 `Command transfer failed` 计数 |
 | `failedModeCountNotGrowing` | — | `failed to find mode` 计数不再增长 |
