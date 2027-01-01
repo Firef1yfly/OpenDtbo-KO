@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "onyx-137hz-oc1265",
+  "title": "Redmi Turbo 4 Pro (onyx) 137Hz 原地改写 · oc1265（LP 阶梯档 1265MHz）",
+  "status": "experimental",
+  "vendor": "MIUI",
+  "targetFps": 137,
+  "targetClockHz": 1265000000,
+  "moduleName": "oc1265",
+  "insmodParams": "inject=1",
+  "notes": "LP 上限阶梯单档：1265MHz 编译期固化（≈137Hz，insmod 参数可覆盖）。1250MHz 已证两轮 LP 稳定（oc135 verified）；1272MHz 实测静默失锁黑屏（CTF=0、BL=0）；本档对应用户 DTBO 实测「1265=144档实跑137+」的稳定点，待真机验证两轮熄屏→AOD→开屏。",
+  "requirements": {
+    "needsUnlock": true,
+    "needsForegroundApp": true,
+    "needsUserSpaceRestartWait": true
+  },
+  "settings": [
+    {
+      "namespace": "system",
+      "key": "peak_refresh_rate",
+      "value": "137",
+      "phase": "pre"
+    },
+    {
+      "namespace": "system",
+      "key": "min_refresh_rate",
+      "value": "137",
+      "phase": "pre"
+    },
+    {
+      "namespace": "global",
+      "key": "user_preferred_refresh_rate",
+      "value": "137",
+      "phase": "pre"
+    },
+    {
+      "namespace": "secure",
+      "key": "user_refresh_rate",
+      "value": "120",
+      "phase": "pre"
+    },
+    {
+      "namespace": "secure",
+      "key": "miui_refresh_rate",
+      "value": "137",
+      "phase": "post"
+    },
+    {
+      "namespace": "secure",
+      "key": "user_refresh_rate",
+      "value": "137",
+      "phase": "post"
+    },
+    {
+      "namespace": "system",
+      "key": "is_smart_fps",
+      "value": "0",
+      "phase": "post"
+    }
+  ],
+  "steps": [
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "keepAwake",
+      "enable": true
+    },
+    {
+      "op": "applySettings",
+      "phase": "pre"
+    },
+    {
+      "op": "insmod"
+    },
+    {
+      "op": "surfaceflingerModeTrigger",
+      "code": 1035,
+      "args": [
+        2,
+        0
+      ],
+      "delaysMs": [
+        1000,
+        2000
+      ],
+      "repeat": 1,
+      "note": "只触发一次，禁止循环"
+    },
+    {
+      "op": "killProcess",
+      "process": "vendor.qti.hardware.display.composer-service",
+      "signal": "TERM",
+      "immediately": true
+    },
+    {
+      "op": "waitUserSpaceRestart",
+      "minSec": 30,
+      "maxSec": 90,
+      "watch": [
+        "zygote64",
+        "system_server",
+        "surfaceflinger"
+      ]
+    },
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "surfaceflingerModeTrigger",
+      "code": 1035,
+      "args": [
+        0
+      ],
+      "delaysMs": [
+        0
+      ],
+      "repeat": 1
+    },
+    {
+      "op": "applySettings",
+      "phase": "post",
+      "requireAwakeUnlockedForeground": true
+    },
+    {
+      "op": "verify"
+    },
+    {
+      "op": "screenOff",
+      "keyevent": 26,
+      "waitAodOff": true,
+      "expectBacklight": 0,
+      "timeoutSec": 90
+    },
+    {
+      "op": "screenOn",
+      "keyevent": 26
+    },
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "verify"
+    },
+    {
+      "op": "screenOff",
+      "keyevent": 26,
+      "waitAodOff": true,
+      "expectBacklight": 0,
+      "timeoutSec": 90
+    },
+    {
+      "op": "screenOn",
+      "keyevent": 26
+    },
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "verify"
+    },
+    {
+      "op": "keepAwake",
+      "enable": false
+    }
+  ],
+  "verify": {
+    "checks": [
+      {
+        "type": "moduleLoaded",
+        "module": "oc1265"
+      },
+      {
+        "type": "dmesgContains",
+        "pattern": "OCL1265 IN-PLACE REWRITE"
+      },
+      {
+        "type": "drmModesContain",
+        "expect": "137vid"
+      },
+      {
+        "type": "dumpsysDisplayContains",
+        "pattern": "mSupportedRefreshRates=[137"
+      },
+      {
+        "type": "activeModeFps",
+        "expectFps": 137
+      },
+      {
+        "type": "baseModeRenderFps",
+        "expectFps": 137
+      },
+      {
+        "type": "surfaceflingerFpsCur",
+        "expectFps": 137
+      },
+      {
+        "type": "dmesgContains",
+        "pattern": "clk_rate=1265000000"
+      },
+      {
+        "type": "appText",
+        "package": "com.hm.fps",
+        "pattern": "当前刷新率",
+        "expectFps": 137,
+        "toleranceFps": [
+          120,
+          137
+        ]
+      },
+      {
+        "type": "noCommandTransferFailed"
+      },
+      {
+        "type": "failedModeCountNotGrowing"
+      }
+    ]
+  },
+  "restore": {
+    "rmmod": true,
+    "restoreSettings": true,
+    "rebootRequired": true
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "repository": "https://github.com/Firef1yfly/OpenDtbo-KO",
   "entries": [
     {
@@ -634,6 +634,76 @@
       "baseClockHz": 1110990000,
       "strategy": "in-place-rewrite",
       "verifyMethod": "未真机验证（阶梯测试由用户逐档执行）。判据：clk_rate=<CLK> 命中 + com.hm.fps≈标称 + 两轮 LP 无黑 + CTF=0"
+    },
+    {
+      "id": "onyx-137hz-oc1265",
+      "name": "Redmi Turbo 4 Pro (onyx) 137Hz 临时屏幕超频（阶梯档 1265MHz，实验性）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc1265",
+      "koPath": "ko/onyx/oc1265.ko",
+      "sha256": "631f2ffcdd66c79af31e218023f5ce0ae4335fc31001c16be971c538eabd7edb",
+      "size": 23704,
+      "insmodParams": "inject=1",
+      "targetFps": 137,
+      "targetClockHz": 1265000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "137"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OCL1265 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-137hz-oc1265.json",
+        "sha256": "e728f018ee2d99f0abf20406196c73961f50c6213d6cdd224c96f050327c1060",
+        "size": 4641
+      },
+      "notes": "LP 上限阶梯单档（src/oc_ladder.c，scripts/build_ladder.sh，产物 commit 3318746）：1265MHz 编译期固化（≈137Hz，insmod 参数可覆盖）。已知边界：1250MHz 两轮 LP 全过（oc135 verified）；1272MHz 实测静默失锁黑屏（CTF=0、timeout=0、underrun=0、BL=0，证据 oc1272-black-0102-dmesg.txt）；本档对应用户 DTBO 实测「1265=144档实跑137+」的稳定点。未经真机验证：须完成两轮「熄屏→AOD 关闭→开屏」且 CTF 保持 0 方可判稳定；黑屏即 reboot 清场并删 6 条 settings。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc_ladder.c",
+      "builtAt": {
+        "date": "2027-01-02",
+        "commit": "3318746"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证（阶梯单档，用户自测）。判据：clk_rate=1265000000 + com.hm.fps≈137 + 两轮 LP 无黑 + CTF=0"
     }
   ]
 }
