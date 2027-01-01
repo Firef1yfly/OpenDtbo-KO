@@ -17,6 +17,7 @@
 
 - 未验证（v3.1，实验性）：ID `onyx-135hz-oc136b`，`ko/onyx/oc136b.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)；REC3 保留 120Hz / 1110.99MHz fallback。2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），不作为已验证版本
 - 已验证（v3.0）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/oc136b-v3.0.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，运行时需按「注意事项」一次性触发并立即重启 HWC
+- 未上机（v1.0，实验性）：ID `onyx-144hz-oc144`，`ko/onyx/oc144.ko`，23672 字节，SHA-256 `58e23adde359bbafaeaa261c944c28217855456e392352be4fa0ef5c79708c59`，源码 [`src/oc144.c`](../src/oc144.c)。144Hz / 1333.188MHz 目标，静态核对通过，真机验证未完成，详见下文「144 Hz 实验性条目」
 - 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
@@ -53,6 +54,49 @@
 - 结果：DRM `135vid/90vid/60vid/30vid`，SF `[135.0, 90.0, 60.000004]`，`activeMode=135.00Hz(id=0)`，`baseModeId=1 render(0.0 135.0)`，`FPS cur:135`，`set_mode fps=135 clk_rate=1250000000`，`com.hm.fps` 连续读到 135（偶发 122–126），`Command transfer failed=0`，`failed to find mode` 仅触发期 21 条不再增长
 - 熄屏至 AOD 关闭（`keyevent 26` → 约 30s 后 BL=0）再开屏：BL=1365、CF/DSI=0，解锁后 `com.hm.fps` 仍 135
 - 2 次独立复现均成功（其中一次重启后清干净基线从头复现）
+
+## 144 Hz 实验性条目（oc144 v1.0，未上机）
+
+`src/oc144.c` / `ko/onyx/oc144.ko` / `profiles/onyx-144hz.json`。挂接点、结构偏移、
+写入顺序与一次性触发约束完全沿用已验证的 v3.0 就地改写核心，仅目标值参数化：
+
+- `new_fps`（默认 144，允许范围 [121,165]）、`new_clk_hz`（默认 1333188000，允许范围
+  (1110990000, 1.5GHz]），init 内校验并一次性推导派生值，handler/workqueue 不再重算；
+- DSI bit clock：1110990000 × 144/120 = **1333188000 Hz**（精确整除，无舍入）；
+- DRM pixel clock：468211 kHz × 1333188000/1110990000 = **561853 kHz**（随时钟比例推导；
+  默认档与 fps 比例结果一致）；厂商 `crtc_clock@+28` 同步写；
+- DRM mode name：`1280x2772x144vid`（17 字节含 NUL，与已验证血统写入宽度一致）；
+- 加固项（相对 v3.0 新增）：`ksize(priv) ≥ 0xf80` 才写 priv 时钟；`-Wall -Wextra` 自身代码零告警；
+- 不引入 snprintf / 浮点 / 格式化数字拼接，符号集收敛在 v3.0 已被设备接受的 14 项 CRC 内。
+
+### 静态核对结果（2027-01-01，`tools/verify_ko_abi.py`，全部通过）
+
+| 项 | 结果 |
+| --- | --- |
+| vermagic | 与 catalog 声明逐字符一致 |
+| KCFI `init_module` type-ID | `.init.text` 首 word `a6c5b136` |
+| struct module 布局 | `cleanup_module` 偏移 `0x5b8` |
+| 未定义符号覆盖 | 13 个 + module_layout 全有 `__versions` 条目（14 项 = 896 B） |
+| CRC 逐项 | 与设备已接受的 v3.0 二进制及 msm_drm symvers 双基准一致 |
+| 段结构 | `__versions/.modinfo/.init.text/.note.gnu.build-id` 与基线同构 |
+
+### 未验证点与真机阶梯方案
+
+用户 2027-01-01 指示真机验证暂缓。已知关键风险：按 2026-08 用户在**同面板 DTBO** 上的实测，
+1250MHz = 135~136Hz 稳定、1265MHz = 137+、1272MHz = 138+ 起轻微异常；144Hz 线性所需的
+1333.188MHz **超出该实测界限约 4.8%**，首轮直试可能花屏/黑屏，因此必须阶梯验证：
+
+1. 每轮开机基线先只读核对（无 oc144、DRM 无 144vid、settings 基线、CTF/FTM=0）；
+2. 第一轮 `insmod oc144.ko inject=1 new_fps=144 new_clk_hz=1250000000`：仅证明管线在
+   已知安全时钟下可用（预期实际 ≈135~136Hz，以 `com.hm.fps` 读数为准，不以模块日志判生效）；
+3. 之后每轮只改 `new_clk_hz`（1250→1272→1290→1310→1333.188MHz，重启一次进一档），
+   每档记录 com.hm.fps、`set_mode clk_rate`、CTF/`failed to find mode` 计数、
+   熄屏→AOD 关闭→开屏复测与花屏观察；
+4. 任一档出现持续 CTF、闪屏或黑屏即停在该档，重启清场并记入本节；
+   1333MHz 全档稳定才允许把本条目升级 verified 并更新 `verifiedOn` 与证据摘要。
+
+触发纪律与 135Hz v3.0 相同：单次 `1035` 触发后立即重启 HWC，禁止连续触发；
+`rmmod` 不回滚就地改写，彻底恢复需重启。
 
 ## 注意事项
 
