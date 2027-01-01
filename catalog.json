@@ -266,8 +266,8 @@
       "verifyLog": "OC135 IN-PLACE REWRITE",
       "profile": {
         "path": "profiles/onyx-135hz-oc135.json",
-        "sha256": "dac0aa4da43a38aa73167e5aa9639731b7d7cf449a81dbf31bb81bda828216a8",
-        "size": 4831
+        "sha256": "4e8c61f4371a3e521c4c6900dd56f70f269238c32c8e33737a336e2a1eb2c12e",
+        "size": 4827
       },
       "notes": [
         "A/B 对照构建，真机验证通过：与 oc144 同一代码路径（派生自 src/oc144.c），目标值为 v3.0 已验证的 135Hz/1250MHz。2027-01-01 真机（用户操作+leader 只读取证）：单次 1035 触发后 dmesg 出现 OC135 IN-PLACE REWRITE、驱动 set_mode clk_rate=1250000000 达 8 次（含 suspend-resume 重编程，证明真生效非假 135）、DRM 首档 1280x2772x135vid、SF renderFrameRate=135.0 且 supportedRefreshRates=[135.0,90.0,60.000004]、Command transfer failed=0、failed to find mode 全部集中在触发期后停增（末条 t=435s，此后 5 分钟零新增）、设备熄屏进入 Dozing 后正常唤醒无黑屏。与 oc136b v3.0 唯一有意差异（DRM pixel clock 公式推导 526794 vs 手写 526737）实测无害。据此反证：oc144@1333.188MHz 首测的 LP 路径 S1 黑屏系时钟超出面板 LP 裕量，与本方法代码无关。就地改写重启清除。"

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "onyx-135hz-oc135",
   "title": "Redmi Turbo 4 Pro (onyx) 135Hz 原地改写 · v1.1 对照构建（已验证）",
-  "status": "experimental",
+  "status": "verified",
   "vendor": "MIUI",
   "targetFps": 135,
   "targetClockHz": 1250000000,
