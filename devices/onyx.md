@@ -24,7 +24,7 @@
 - 阶梯档（v1.0，实验性，未真机）：ID `onyx-141hz-oc1305`，`ko/onyx/oc1305.ko`，23704 字节，SHA-256 `fe9d101d50ab67c0c9a1a1388876c54521c9e3728c0e04d74eb4e9e75f108bbd`，`insmod inject=1` 即烧录 1305000000MHz≈141Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
 - 阶梯档（v1.0，实验性，未真机）：ID `onyx-143hz-oc1320`，`ko/onyx/oc1320.ko`，23704 字节，SHA-256 `7cea8e4ac3ef629bbe76747ae0fce2da82956800441f86ca86a87a04c7f36083`，`insmod inject=1` 即烧录 1320000000MHz≈143Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
 - 阶梯档（v1.0，实验性，未真机）：ID `onyx-144hz-oc1330`，`ko/onyx/oc1330.ko`，23704 字节，SHA-256 `7c37531c09dea132cae529b8dddcbd2ab60d424c1619738b0fcb50e2557732f8`，`insmod inject=1` 即烧录 1330000000MHz≈144Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1265`，`ko/onyx/oc1265.ko`，23704 字节，SHA-256 `631f2ffcdd66c79af31e218023f5ce0ae4335fc31001c16be971c538eabd7edb`，`insmod inject=1` 即烧录 1265MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)。对应用户 DTBO 实测「1265=144档实跑137+」稳定点，用于钉死 1250 与 1272 之间的上限
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1265`，`ko/onyx/oc1265.ko`，23704 字节，SHA-256 `04c68f0748bccc01d48bd2d57f66f1c5607d2c997a72f129f2779526cd26cd13`，`insmod inject=1` 即烧录 1265MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)。对应用户 DTBO 实测「1265=144档实跑137+」稳定点，用于钉死 1250 与 1272 之间的上限
 - 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
