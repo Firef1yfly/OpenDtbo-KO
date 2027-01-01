@@ -26,6 +26,11 @@
 | Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 135 Hz / 1250 MHz（就地改写 120 Hz 档，REC3 120Hz fallback） | 实验性（未验证） | [`onyx-135hz-oc136b`](devices/onyx.md) |
 | Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 144 Hz / 1333.188 MHz（就地改写 120 Hz 档，目标参数化） | 实验性（首测：活跃期真 144，LP 第二循环黑屏） | [`onyx-144hz-oc144`](devices/onyx.md) |
 | Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 135 Hz / 1250 MHz（oc144 方法对照构建，A/B 已验证） | 已验证 | [`onyx-135hz-oc135`](devices/onyx.md) |
+| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 137 Hz / 1272 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-137hz-oc1272`](devices/onyx.md) |
+| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 139 Hz / 1290 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-139hz-oc1290`](devices/onyx.md) |
+| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 141 Hz / 1305 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-141hz-oc1305`](devices/onyx.md) |
+| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 143 Hz / 1320 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-143hz-oc1320`](devices/onyx.md) |
+| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 144 Hz / 1330 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-144hz-oc1330`](devices/onyx.md) |
 
 更新时间见 [`catalog.json`](catalog.json) 的 `updatedAt` 字段。
 

@@ -288,6 +288,356 @@
       "strategy": "in-place-rewrite",
       "verifyMethod": "真机（onyx 25053RT47C / 6.6.118-ab16143355-4k，2027-01-01）：单次 1035 触发+立即 kill HWC 后 com.hm.fps 读 135、dmesg clk_rate=1250000000×8、DRM 135vid、supportedRefreshRates=[135,90,60]、Command transfer failed=0、failed to find mode 触发期后不增长、熄屏→Dozing→唤醒两轮无黑屏。判据与 oc136b v3.0 一致，A/B 对照成立",
       "verifiedOn": "2027-01-01"
+    },
+    {
+      "id": "onyx-137hz-oc1272",
+      "name": "Redmi Turbo 4 Pro (onyx) 137Hz 临时屏幕超频（阶梯档 1272MHz，实验性）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc1272",
+      "koPath": "ko/onyx/oc1272.ko",
+      "sha256": "dc24c88e5ab8a05bf58875e351396717253510e78674acc6badec23ad18595c4",
+      "size": 23704,
+      "insmodParams": "inject=1",
+      "targetFps": 137,
+      "targetClockHz": 1272000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "137"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "137"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OCL1272 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-137hz-oc1272.json",
+        "sha256": "336d780e1c80cc53dc40a39123736a3fa8a7c9cb421e95a16a486d04593b8cb8",
+        "size": 4820
+      },
+      "notes": "LP 上限阶梯单档（源 src/oc_ladder.c，脚本 scripts/build_ladder.sh，commit 9240da9）：1272MHz 编译期固化（真刷新≈137Hz 线性映射，insmod 参数可覆盖）。已知：1250MHz 两轮 LP 全过（oc135 verified）；1333.188MHz 不稳（CTF×98 风暴 / 切换校验 rc=-22+underrun 两签名）。本档未真机验证，按低→高逐个试：每档干净开机、单次触发、两轮熄屏→AOD 关闭→开屏、CTF 必须保持 0；黑屏即 reboot 清场。任一档稳定后可升 verified。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc_ladder.c",
+      "builtAt": {
+        "date": "2027-01-01",
+        "commit": "9240da9"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证（阶梯测试由用户逐档执行）。判据：clk_rate=<CLK> 命中 + com.hm.fps≈标称 + 两轮 LP 无黑 + CTF=0"
+    },
+    {
+      "id": "onyx-139hz-oc1290",
+      "name": "Redmi Turbo 4 Pro (onyx) 139Hz 临时屏幕超频（阶梯档 1290MHz，实验性）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc1290",
+      "koPath": "ko/onyx/oc1290.ko",
+      "sha256": "376b9c4d58aa0becccdf63d1e7bab6ad949cc79d1c36fa6b916315e055ca7f88",
+      "size": 23704,
+      "insmodParams": "inject=1",
+      "targetFps": 139,
+      "targetClockHz": 1290000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "139"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "139"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "139"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "139"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "139"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OCL1290 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-139hz-oc1290.json",
+        "sha256": "d0e5914f6fed7e121a6fe69c688678b416923754a9aafdec5db44a5148af32dc",
+        "size": 4820
+      },
+      "notes": "LP 上限阶梯单档（源 src/oc_ladder.c，脚本 scripts/build_ladder.sh，commit 9240da9）：1290MHz 编译期固化（真刷新≈139Hz 线性映射，insmod 参数可覆盖）。已知：1250MHz 两轮 LP 全过（oc135 verified）；1333.188MHz 不稳（CTF×98 风暴 / 切换校验 rc=-22+underrun 两签名）。本档未真机验证，按低→高逐个试：每档干净开机、单次触发、两轮熄屏→AOD 关闭→开屏、CTF 必须保持 0；黑屏即 reboot 清场。任一档稳定后可升 verified。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc_ladder.c",
+      "builtAt": {
+        "date": "2027-01-01",
+        "commit": "9240da9"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证（阶梯测试由用户逐档执行）。判据：clk_rate=<CLK> 命中 + com.hm.fps≈标称 + 两轮 LP 无黑 + CTF=0"
+    },
+    {
+      "id": "onyx-141hz-oc1305",
+      "name": "Redmi Turbo 4 Pro (onyx) 141Hz 临时屏幕超频（阶梯档 1305MHz，实验性）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc1305",
+      "koPath": "ko/onyx/oc1305.ko",
+      "sha256": "fe9d101d50ab67c0c9a1a1388876c54521c9e3728c0e04d74eb4e9e75f108bbd",
+      "size": 23704,
+      "insmodParams": "inject=1",
+      "targetFps": 141,
+      "targetClockHz": 1305000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "141"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "141"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "141"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "141"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "141"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OCL1305 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-141hz-oc1305.json",
+        "sha256": "2b5e7669539b13a1718a228138f6da1f1a5ab4c100e0ae4affdbe6a5c16fb3f8",
+        "size": 4820
+      },
+      "notes": "LP 上限阶梯单档（源 src/oc_ladder.c，脚本 scripts/build_ladder.sh，commit 9240da9）：1305MHz 编译期固化（真刷新≈141Hz 线性映射，insmod 参数可覆盖）。已知：1250MHz 两轮 LP 全过（oc135 verified）；1333.188MHz 不稳（CTF×98 风暴 / 切换校验 rc=-22+underrun 两签名）。本档未真机验证，按低→高逐个试：每档干净开机、单次触发、两轮熄屏→AOD 关闭→开屏、CTF 必须保持 0；黑屏即 reboot 清场。任一档稳定后可升 verified。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc_ladder.c",
+      "builtAt": {
+        "date": "2027-01-01",
+        "commit": "9240da9"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证（阶梯测试由用户逐档执行）。判据：clk_rate=<CLK> 命中 + com.hm.fps≈标称 + 两轮 LP 无黑 + CTF=0"
+    },
+    {
+      "id": "onyx-143hz-oc1320",
+      "name": "Redmi Turbo 4 Pro (onyx) 143Hz 临时屏幕超频（阶梯档 1320MHz，实验性）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc1320",
+      "koPath": "ko/onyx/oc1320.ko",
+      "sha256": "7cea8e4ac3ef629bbe76747ae0fce2da82956800441f86ca86a87a04c7f36083",
+      "size": 23704,
+      "insmodParams": "inject=1",
+      "targetFps": 143,
+      "targetClockHz": 1320000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "143"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "143"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "143"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "143"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "143"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OCL1320 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-143hz-oc1320.json",
+        "sha256": "14b9addad64e60ae7cff3372aaa0ea0c48823aa44c2a311c2c22f4fa1c7a5952",
+        "size": 4820
+      },
+      "notes": "LP 上限阶梯单档（源 src/oc_ladder.c，脚本 scripts/build_ladder.sh，commit 9240da9）：1320MHz 编译期固化（真刷新≈143Hz 线性映射，insmod 参数可覆盖）。已知：1250MHz 两轮 LP 全过（oc135 verified）；1333.188MHz 不稳（CTF×98 风暴 / 切换校验 rc=-22+underrun 两签名）。本档未真机验证，按低→高逐个试：每档干净开机、单次触发、两轮熄屏→AOD 关闭→开屏、CTF 必须保持 0；黑屏即 reboot 清场。任一档稳定后可升 verified。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc_ladder.c",
+      "builtAt": {
+        "date": "2027-01-01",
+        "commit": "9240da9"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证（阶梯测试由用户逐档执行）。判据：clk_rate=<CLK> 命中 + com.hm.fps≈标称 + 两轮 LP 无黑 + CTF=0"
+    },
+    {
+      "id": "onyx-144hz-oc1330",
+      "name": "Redmi Turbo 4 Pro (onyx) 144Hz 临时屏幕超频（阶梯档 1330MHz，实验性）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc1330",
+      "koPath": "ko/onyx/oc1330.ko",
+      "sha256": "7c37531c09dea132cae529b8dddcbd2ab60d424c1619738b0fcb50e2557732f8",
+      "size": 23704,
+      "insmodParams": "inject=1",
+      "targetFps": 144,
+      "targetClockHz": 1330000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "144"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OCL1330 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-144hz-oc1330.json",
+        "sha256": "fbbf8d7c4f53bfe1059587c1c0cf6678ecd1d9d54dc2e8ff9f1a2069047196dd",
+        "size": 4820
+      },
+      "notes": "LP 上限阶梯单档（源 src/oc_ladder.c，脚本 scripts/build_ladder.sh，commit 9240da9）：1330MHz 编译期固化（真刷新≈144Hz 线性映射，insmod 参数可覆盖）。已知：1250MHz 两轮 LP 全过（oc135 verified）；1333.188MHz 不稳（CTF×98 风暴 / 切换校验 rc=-22+underrun 两签名）。本档未真机验证，按低→高逐个试：每档干净开机、单次触发、两轮熄屏→AOD 关闭→开屏、CTF 必须保持 0；黑屏即 reboot 清场。任一档稳定后可升 verified。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc_ladder.c",
+      "builtAt": {
+        "date": "2027-01-01",
+        "commit": "9240da9"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证（阶梯测试由用户逐档执行）。判据：clk_rate=<CLK> 命中 + com.hm.fps≈标称 + 两轮 LP 无黑 + CTF=0"
     }
   ]
 }

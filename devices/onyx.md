@@ -19,6 +19,11 @@
 - 已验证（v3.0）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/oc136b-v3.0.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，运行时需按「注意事项」一次性触发并立即重启 HWC
 - 未上机（v1.0，实验性）：ID `onyx-144hz-oc144`，`ko/onyx/oc144.ko`，23672 字节，SHA-256 `58e23adde359bbafaeaa261c944c28217855456e392352be4fa0ef5c79708c59`，源码 [`src/oc144.c`](../src/oc144.c)。144Hz / 1333.188MHz 目标，静态核对通过，真机验证未完成，详见下文「144 Hz 实验性条目」
 - 已验证（v1.1 对照构建）：ID `onyx-135hz-oc135`，`ko/onyx/oc135.ko`，23672 字节，SHA-256 `97afa0fa3dedd5497598c09d0b45e4daa125a3616e7c27613af0cee1344ffbaa`，源码 [`src/oc135.c`](../src/oc135.c)。与 oc144 同一代码路径、目标值改回 135Hz/1250MHz（v3.0 同值）。2027-01-01 真机 A/B 通过：com.hm.fps=135、`clk_rate=1250000000`×8、DRM 135vid、CTF=0、`failed to find mode` 触发期后停增、两轮熄屏无黑屏。据此反证 oc144@1333MHz 首测黑屏系时钟 LP 裕量而非代码，详见「对照构建」章节
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1272`，`ko/onyx/oc1272.ko`，23704 字节，SHA-256 `dc24c88e5ab8a05bf58875e351396717253510e78674acc6badec23ad18595c4`，`insmod inject=1` 即烧录 1272000000MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-139hz-oc1290`，`ko/onyx/oc1290.ko`，23704 字节，SHA-256 `376b9c4d58aa0becccdf63d1e7bab6ad949cc79d1c36fa6b916315e055ca7f88`，`insmod inject=1` 即烧录 1290000000MHz≈139Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-141hz-oc1305`，`ko/onyx/oc1305.ko`，23704 字节，SHA-256 `fe9d101d50ab67c0c9a1a1388876c54521c9e3728c0e04d74eb4e9e75f108bbd`，`insmod inject=1` 即烧录 1305000000MHz≈141Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-143hz-oc1320`，`ko/onyx/oc1320.ko`，23704 字节，SHA-256 `7cea8e4ac3ef629bbe76747ae0fce2da82956800441f86ca86a87a04c7f36083`，`insmod inject=1` 即烧录 1320000000MHz≈143Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-144hz-oc1330`，`ko/onyx/oc1330.ko`，23704 字节，SHA-256 `7c37531c09dea132cae529b8dddcbd2ab60d424c1619738b0fcb50e2557732f8`，`insmod inject=1` 即烧录 1330000000MHz≈144Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
 - 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
@@ -91,6 +96,11 @@
 - **第二个 LP 循环（t=587–621s）崩溃**：`Command transfer failed` ×98、`dsi_dma_cmd_timeout` ×98、
   `underrun` ×8、`failed to find mode` ×56，系统停在 Dozing，开屏无画面 = 黑屏；
 - `adb reboot` 恢复，基线干净（无 oc144、modes 回 120vid、CTF=0）；settings 六条 144 需单独恢复。
+- 同日第二次默认档复测（证据 `oc144-1333-2nd-0101-dmesg.txt`）暴露**第二种失败签名**：
+  熄屏干净（CTF=0）、开屏上电路径被厂商校验拒绝——
+  `dsi_ctrl_host_timing_update: invalid panel mode for resolution switch` → `dsi_display_prepare`
+  rc=-22 → `buffer underrun` ×9，面板点不亮、系统停 Dozing。即 1333.188MHz 在 LP 命令与
+  分辨率切换校验两面都撞墙，上限必须在 (1250, 1333) 内阶梯确定。
 
 随后 oc135 v1.1 对照构建在同机同流程下 135/1250MHz 两轮 LP 全过（见「对照构建」章节），
 排除代码因素：本条目黑屏为 **LP 路径时钟裕量**问题，与 135 的 S1 同源。
@@ -111,8 +121,12 @@
    计数（基线 0，任何增长即判该档 LP 不稳，判黑屏只用亮度节点）；
 5. 通过则升一档，失败即记该档为上限-1 档并 `adb reboot` 清场；每轮只改一个变量。
 
-PC 侧可用 [`scripts/ladder_level.sh`](../scripts/ladder_level.sh) 做单档自动化（每档独立开机、
-自动两轮 LP 复测、黑屏自动重启恢复），或按上述步骤手工执行。
+2027-01-01 起提供**单档 KO**（`oc1272/oc1290/oc1305/oc1320/oc1330`，源
+[`src/oc_ladder.c`](../src/oc_ladder.c)，批量构建 [`scripts/build_ladder.sh`](../scripts/build_ladder.sh)）：
+`insmod ocXXXX.ko inject=1` 即为本档，无需输入参数，App 目录直接选择；
+`oc144.ko` 保留用于任意频率覆盖。PC 侧亦可用
+[`scripts/ladder_level.sh`](../scripts/ladder_level.sh) 做单档自动化（每档独立开机、
+自动两轮 LP 复测、黑屏自动重启恢复）。
 
 1. 每轮开机基线先只读核对（无 oc144、DRM 无 144vid、settings 基线、CTF/FTM=0）；
 2. 第一轮 `insmod oc144.ko inject=1 new_fps=144 new_clk_hz=1250000000`：仅证明管线在
