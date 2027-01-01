@@ -19,6 +19,42 @@ SAFE_SETTING = re.compile(r"^[A-Za-z0-9_.-]+$")
 SAFE_VERIFY_LOG = re.compile(r"^[A-Za-z0-9_./=: -]+$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 NAMESPACES = {"system", "secure", "global"}
+# 与 Open_dtbo App 的 LiveOcCatalog.Entry 可序列化字段类型保持一致：
+# 任何类型不符都会在 App kotlinx.serialization 解码整份清单时抛异常。
+STR_FIELDS = {
+    "id", "name", "device", "kernelRelease", "fingerprint", "moduleName",
+    "koPath", "sha256", "insmodParams", "vendor", "restartHwc", "verifyLog",
+    "notes", "status", "verifiedOn", "moduleVersion", "sourceRepo",
+    "sourcePath", "license", "kernelVersion", "vermagic", "strategy",
+    "verifyMethod",
+}
+INT_FIELDS = {"size", "targetFps", "targetClockHz", "baseFps", "baseClockHz"}
+
+
+def check_entry_types(entry: dict, tag: str, errors: list[str]) -> None:
+    """校验 App 反序列化敏感字段的实际 JSON 类型（不仅是必填与正则）。"""
+    for key in STR_FIELDS:
+        if key in entry and entry[key] is not None and not isinstance(entry[key], str):
+            fail(errors, f"{tag}: 字段 {key} 必须是字符串，实际 {type(entry[key]).__name__}")
+    for key in INT_FIELDS:
+        if key in entry and entry[key] is not None and (
+            isinstance(entry[key], bool) or not isinstance(entry[key], int)
+        ):
+            fail(errors, f"{tag}: 字段 {key} 必须是整数，实际 {type(entry[key]).__name__}")
+    if "settings" in entry and not isinstance(entry["settings"], list):
+        fail(errors, f"{tag}: settings 必须是数组")
+    if "builtAt" in entry and entry["builtAt"] is not None:
+        ba = entry["builtAt"]
+        if not isinstance(ba, dict) or any(
+            v is not None and not isinstance(v, str) for v in ba.values()
+        ):
+            fail(errors, f"{tag}: builtAt 必须是字符串字段对象")
+    if "profile" in entry and entry["profile"] is not None:
+        pr = entry["profile"]
+        if not isinstance(pr, dict) or any(
+            v is not None and not isinstance(v, str) for k, v in pr.items() if k != "size"
+        ):
+            fail(errors, f"{tag}: profile 字段类型不合法")
 
 
 def fail(errors: list[str], msg: str) -> None:
@@ -197,6 +233,7 @@ def main() -> int:
             if s.get("namespace") not in NAMESPACES or not SAFE_SETTING.match(str(s.get("key", ""))) or not SAFE_SETTING.match(str(s.get("value", ""))):
                 fail(errors, f"{tag}: settings 条目不合法：{s}")
 
+        check_entry_types(entry, tag, errors)
         check_profile(entry, tag, errors)
 
         check_ko_abi(ko, entry, errors)

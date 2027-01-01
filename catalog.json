@@ -197,9 +197,7 @@
         "sha256": "c2e5a823243810a972ca44b1d54becebf331c0528aeeaff02f3a08f720d708c4",
         "size": 4495
       },
-      "notes": [
-        "基于已验证 oc136b v3.0 同一就地改写核心，目标参数化：new_fps 默认 144、new_clk_hz 默认 1333188000（=1110990000×144/120 精确线性），DRM pixel clock 561853 kHz。静态 ABI 核对全过。2027-01-01 首测（用户真机）：活跃期真跑 144Hz/1333.188MHz（set_mode clk_rate=1333188000 fps=144 ×10，约 3 分钟无异常），第一个 LP 循环幸存，第二个 LP 循环 Command transfer failed ×98 风暴致黑屏；重启恢复干净。同机同流程 oc135 v1.1 对照 135/1250MHz 两轮 LP 全过，排除代码因素——黑屏系 LP 路径时钟裕量，与 135 的 S1 同源。升级 verified 前置条件：按 devices/onyx.md 阶梯找到 LP 稳定档（1272→1290→1305→1320 二分）或移植 LP guard 后 1333 全档两轮复测通过。"
-      ],
+      "notes": "基于已验证 oc136b v3.0 同一就地改写核心，目标参数化：new_fps 默认 144、new_clk_hz 默认 1333188000（=1110990000×144/120 精确线性），DRM pixel clock 561853 kHz。静态 ABI 核对全过。2027-01-01 首测（用户真机）：活跃期真跑 144Hz/1333.188MHz（set_mode clk_rate=1333188000 fps=144 ×10，约 3 分钟无异常），第一个 LP 循环幸存，第二个 LP 循环 Command transfer failed ×98 风暴致黑屏；重启恢复干净。同机同流程 oc135 v1.1 对照 135/1250MHz 两轮 LP 全过，排除代码因素——黑屏系 LP 路径时钟裕量，与 135 的 S1 同源。升级 verified 前置条件：按 devices/onyx.md 阶梯找到 LP 稳定档（1272→1290→1305→1320 二分）或移植 LP guard 后 1333 全档两轮复测通过。",
       "status": "experimental",
       "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
       "sourcePath": "src/oc144.c",
@@ -269,9 +267,7 @@
         "sha256": "4e8c61f4371a3e521c4c6900dd56f70f269238c32c8e33737a336e2a1eb2c12e",
         "size": 4827
       },
-      "notes": [
-        "A/B 对照构建，真机验证通过：与 oc144 同一代码路径（派生自 src/oc144.c），目标值为 v3.0 已验证的 135Hz/1250MHz。2027-01-01 真机（用户操作+leader 只读取证）：单次 1035 触发后 dmesg 出现 OC135 IN-PLACE REWRITE、驱动 set_mode clk_rate=1250000000 达 8 次（含 suspend-resume 重编程，证明真生效非假 135）、DRM 首档 1280x2772x135vid、SF renderFrameRate=135.0 且 supportedRefreshRates=[135.0,90.0,60.000004]、Command transfer failed=0、failed to find mode 全部集中在触发期后停增（末条 t=435s，此后 5 分钟零新增）、设备熄屏进入 Dozing 后正常唤醒无黑屏。与 oc136b v3.0 唯一有意差异（DRM pixel clock 公式推导 526794 vs 手写 526737）实测无害。据此反证：oc144@1333.188MHz 首测的 LP 路径 S1 黑屏系时钟超出面板 LP 裕量，与本方法代码无关。就地改写重启清除。"
-      ],
+      "notes": "A/B 对照构建，真机验证通过：与 oc144 同一代码路径（派生自 src/oc144.c），目标值为 v3.0 已验证的 135Hz/1250MHz。2027-01-01 真机（用户操作+leader 只读取证）：单次 1035 触发后 dmesg 出现 OC135 IN-PLACE REWRITE、驱动 set_mode clk_rate=1250000000 达 8 次（含 suspend-resume 重编程，证明真生效非假 135）、DRM 首档 1280x2772x135vid、SF renderFrameRate=135.0 且 supportedRefreshRates=[135.0,90.0,60.000004]、Command transfer failed=0、failed to find mode 全部集中在触发期后停增（末条 t=435s，此后 5 分钟零新增）、设备熄屏进入 Dozing 后正常唤醒无黑屏。与 oc136b v3.0 唯一有意差异（DRM pixel clock 公式推导 526794 vs 手写 526737）实测无害。据此反证：oc144@1333.188MHz 首测的 LP 路径 S1 黑屏系时钟超出面板 LP 裕量，与本方法代码无关。就地改写重启清除。",
       "status": "verified",
       "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
       "sourcePath": "src/oc135.c",
