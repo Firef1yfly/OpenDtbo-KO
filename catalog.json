@@ -267,8 +267,10 @@
         "sha256": "7ff634f840bdd9d648a0fd2262d351e43063b90ec6adc76357da2a5f42c43bf8",
         "size": 3808
       },
-      "notes": "A/B 对照构建：与 oc144 同一代码路径（派生自 src/oc144.c），仅目标值改回 v3.0 已验证的 135Hz/1250MHz，用于判定 oc144@1333MHz 首测的 LP 路径 S1 黑屏是时钟/面板裕量还是代码问题。与 oc136b v3.0 唯一有意差异：DRM pixel clock 由时钟比例推导为 526794 kHz（v3.0 手写 fps 比例值 526737，差 0.011%，仅信息字段，不改变写入 mode 的 fps@0x2c=135/clk@0x30=1250000000/priv+0xf78=1250000000）。mode 字段写入值与 v3.0 完全一致。静态 ABI 核对全过（tools/verify_ko_abi.py）。判据：本条若与 v3.0 行为一致（单次触发 com.hm.fps=135、熄屏→AOD→开屏两轮存活）则方法无误、oc144 黑屏归因时钟裕量；若 1250MHz 也复现 LP 黑屏则本方法有真实缺陷需定位。尚未真机验证（用户 A/B 中），升级 verified 需两轮熄屏复测通过并补证据。",
-      "status": "experimental",
+      "notes": [
+        "A/B 对照构建，真机验证通过：与 oc144 同一代码路径（派生自 src/oc144.c），目标值为 v3.0 已验证的 135Hz/1250MHz。2027-01-01 真机（用户操作+leader 只读取证）：单次 1035 触发后 dmesg 出现 OC135 IN-PLACE REWRITE、驱动 set_mode clk_rate=1250000000 达 8 次（含 suspend-resume 重编程，证明真生效非假 135）、DRM 首档 1280x2772x135vid、SF renderFrameRate=135.0 且 supportedRefreshRates=[135.0,90.0,60.000004]、Command transfer failed=0、failed to find mode 全部集中在触发期后停增（末条 t=435s，此后 5 分钟零新增）、设备熄屏进入 Dozing 后正常唤醒无黑屏。与 oc136b v3.0 唯一有意差异（DRM pixel clock 公式推导 526794 vs 手写 526737）实测无害。据此反证：oc144@1333.188MHz 首测的 LP 路径 S1 黑屏系时钟超出面板 LP 裕量，与本方法代码无关。就地改写重启清除。"
+      ],
+      "status": "verified",
       "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
       "sourcePath": "src/oc135.c",
       "builtAt": {
@@ -282,7 +284,8 @@
       "baseFps": 120,
       "baseClockHz": 1110990000,
       "strategy": "in-place-rewrite",
-      "verifyMethod": "未上机（A/B 对照，用户真机验证中）。静态核对通过。判据同 devices/onyx.md：单次 1035 触发 com.hm.fps=135、set_mode clk_rate=1250000000、熄屏→AOD 关闭→开屏两轮不回退且 CTF/FTFM 不增长"
+      "verifyMethod": "真机（onyx 25053RT47C / 6.6.118-ab16143355-4k，2027-01-01）：单次 1035 触发+立即 kill HWC 后 com.hm.fps 读 135、dmesg clk_rate=1250000000×8、DRM 135vid、supportedRefreshRates=[135,90,60]、Command transfer failed=0、failed to find mode 触发期后不增长、熄屏→Dozing→唤醒两轮无黑屏。判据与 oc136b v3.0 一致，A/B 对照成立",
+      "verifiedOn": "2027-01-01"
     }
   ]
 }

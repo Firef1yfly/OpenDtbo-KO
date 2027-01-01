@@ -18,7 +18,7 @@
 - 未验证（v3.1，实验性）：ID `onyx-135hz-oc136b`，`ko/onyx/oc136b.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)；REC3 保留 120Hz / 1110.99MHz fallback。2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），不作为已验证版本
 - 已验证（v3.0）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/oc136b-v3.0.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，运行时需按「注意事项」一次性触发并立即重启 HWC
 - 未上机（v1.0，实验性）：ID `onyx-144hz-oc144`，`ko/onyx/oc144.ko`，23672 字节，SHA-256 `58e23adde359bbafaeaa261c944c28217855456e392352be4fa0ef5c79708c59`，源码 [`src/oc144.c`](../src/oc144.c)。144Hz / 1333.188MHz 目标，静态核对通过，真机验证未完成，详见下文「144 Hz 实验性条目」
-- 对照构建（v1.1，实验性）：ID `onyx-135hz-oc135`，`ko/onyx/oc135.ko`，23672 字节，SHA-256 `97afa0fa3dedd5497598c09d0b45e4daa125a3616e7c27613af0cee1344ffbaa`，源码 [`src/oc135.c`](../src/oc135.c)。与 oc144 同一代码路径、目标值改回 135Hz/1250MHz（v3.0 同值），用于 A/B 判定 oc144 首测黑屏归因；判据见下文
+- 已验证（v1.1 对照构建）：ID `onyx-135hz-oc135`，`ko/onyx/oc135.ko`，23672 字节，SHA-256 `97afa0fa3dedd5497598c09d0b45e4daa125a3616e7c27613af0cee1344ffbaa`，源码 [`src/oc135.c`](../src/oc135.c)。与 oc144 同一代码路径、目标值改回 135Hz/1250MHz（v3.0 同值）。2027-01-01 真机 A/B 通过：com.hm.fps=135、`clk_rate=1250000000`×8、DRM 135vid、CTF=0、`failed to find mode` 触发期后停增、两轮熄屏无黑屏。据此反证 oc144@1333MHz 首测黑屏系时钟 LP 裕量而非代码，详见「对照构建」章节
 - 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
@@ -99,12 +99,27 @@
 触发纪律与 135Hz v3.0 相同：单次 `1035` 触发后立即重启 HWC，禁止连续触发；
 `rmmod` 不回滚就地改写，彻底恢复需重启。
 
-## 对照构建：oc135 v1.1（oc144 方法，135Hz/1250MHz）
+## 对照构建：oc135 v1.1（oc144 方法，135Hz/1250MHz，已验证）
 
 用途：判定 oc144@1333.188MHz 首测（2027-01-01）「活跃期真 144 可用、第二个 LP 循环 CTF 风暴黑屏」
 是**时钟/面板裕量**问题还是**代码**问题。本 KO 与 oc144 共享同一份代码路径（派生自
 `src/oc144.c`，仅目标值改回 v3.0 已验证的 135Hz / 1250MHz），静态核对同样全过
 （vermagic / KCFI a6c5b136 / cleanup@0x5b8 / 14 项 CRC 对齐设备已接受的 v3.0 基线）。
+
+### 验证证据（2027-01-01，真机 A/B，用户操作 + leader 只读取证）
+
+- 内核日志 `OC135 IN-PLACE REWRITE: 120Hz -> 135Hz/1250000000Hz` ×1（单次触发）
+- 驱动 `dsi_display_set_mode ... clk_rate=1250000000` 出现 **8 次**（含 suspend-resume 后重编程）
+  → 135 真生效，非「未跑到档位」的 confound
+- DRM `card0-DSI-1/modes` 首档 `1280x2772x135vid`；SF `renderFrameRate=135.0`、
+  `supportedRefreshRates=[135.0, 90.0, 60.000004]`
+- `Command transfer failed` = **0**
+- `failed to find mode` 58 条，全部集中在触发期，末条 t=435s 后 5 分钟零新增（与 v3.0 复现 21~59 同模式）
+- 熄屏进入 Dozing 后正常唤醒，**两轮无黑屏**；设备 adb 全程在线
+
+结论：同代码路径在 135/1250MHz 与 v3.0 行为一致，A/B 对照成立，**方法无误**；
+oc144 首测黑屏归因于 1333.188MHz 超出面板 LP 路径裕量，非本方法的代码缺陷。
+与 oc136b v3.0 唯一有意差异（DRM pixel clock 公式推导 526794 vs 手写 526737）实测亦无害。
 
 与 oc136b v3.0 的唯一有意差异：DRM pixel clock 由时钟比例推导为 **526794 kHz**
 （v3.0 手写 fps 比例值 526737，差 0.011%，仅影响 DRM 信息字段，不影响编程的 DSI 时序）。
