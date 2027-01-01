@@ -1,148 +1,218 @@
 {
- "schemaVersion": 1,
- "updatedAt": "2026-12-27",
- "repository": "https://github.com/Firef1yfly/OpenDtbo-KO",
- "entries": [
-  {
-   "id": "onyx-135hz-oc136b",
-   "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频",
-   "device": "onyx",
-   "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
-   "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
-   "moduleName": "oc136b",
-   "koPath": "ko/onyx/oc136b.ko",
-   "sha256": "810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e",
-   "size": 33536,
-   "insmodParams": "inject=1",
-   "targetFps": 135,
-   "targetClockHz": 1250000000,
-   "vendor": "MIUI",
-   "settings": [
+  "schemaVersion": 1,
+  "updatedAt": "2027-01-01",
+  "repository": "https://github.com/Firef1yfly/OpenDtbo-KO",
+  "entries": [
     {
-     "namespace": "secure",
-     "key": "miui_refresh_rate",
-     "value": "135"
+      "id": "onyx-135hz-oc136b",
+      "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc136b",
+      "koPath": "ko/onyx/oc136b.ko",
+      "sha256": "810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e",
+      "size": 33536,
+      "insmodParams": "inject=1",
+      "targetFps": 135,
+      "targetClockHz": 1250000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "135"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OC136 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-135hz-v3.1.json",
+        "sha256": "0f24d09a944cd418965117de9b2a2d9274eea3b55fd606f9ceea7ef86cd3c72e",
+        "size": 3176
+      },
+      "notes": "experimental 未验证：勿作为默认；启用前 App 会二次确认。就地改写 120Hz 档为 135Hz / 1250MHz，同时在 REC3 保留 120Hz fallback（原生 priv_info/cmd_sets 避免 LP1 冲突）供 dsi_display_find_mode 命中，避免运行时 120Hz 请求触发 find_mode 风暴；同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
+      "sourcePath": "src/oc136b.c",
+      "builtAt": {
+        "date": "2026-12-26",
+        "commit": "d71d9d3"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "3.1",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "历史测试记录（2026-12-26）：com.hm.fps=135 Hz、0 failed to find mode；2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），标记为实验性/未验证"
     },
     {
-     "namespace": "secure",
-     "key": "user_refresh_rate",
-     "value": "135"
+      "id": "onyx-135hz-oc136b-v3.0",
+      "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频（首选）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc136b",
+      "koPath": "ko/onyx/oc136b-v3.0.ko",
+      "sha256": "1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b",
+      "size": 33152,
+      "insmodParams": "inject=1",
+      "targetFps": 135,
+      "targetClockHz": 1250000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "135"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OC136 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-135hz-v3.0.json",
+        "sha256": "a5577d381cc54b826dc07b4164668c4ee95f6163369692ef34d700ad353e5f68",
+        "size": 3029
+      },
+      "notes": "首选版本：版本号 3.2 仅用于排序前置，二进制为已验证的 v3.0 构建（SHA 1702244363ee…，33152 B）。就地改写 120Hz 档为 135Hz / 1250MHz（不保留 120Hz fallback）。2026-12-27 运行时真机验证：insmod inject=1 → 单次 `service call SurfaceFlinger 1035 i32 2` 后 `i32 0` → 立即 kill composer-service → 等用户态重启（约 30–60s）后解锁+亮屏 → 写 6 条 MIUI settings（流程不再主动拉起任何第三方 App） → `1035 i32 0` 选 135 档。不要连续多次 1035 触发：改写后再次请求 120Hz 会触发 failed to find mode 风暴与闪屏。仅修改运行内存，不写分区，重启后失效。",
+      "status": "verified",
+      "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
+      "sourcePath": "src/oc136b-v3.0.c",
+      "verifiedOn": "2026-12-27",
+      "builtAt": {
+        "date": "2026-12-26",
+        "commit": "d71d9d3"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "3.2",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "com.hm.fps (Display.getRefreshRate) = 135 Hz；activeMode=135Hz(id0)、baseMode render(0,135)、set_mode clk=1250000000、0 Command transfer failed；熄屏到 AOD 关闭再开屏仍 135"
     },
     {
-     "namespace": "system",
-     "key": "is_smart_fps",
-     "value": "0"
-    },
-    {
-     "namespace": "system",
-     "key": "peak_refresh_rate",
-     "value": "135"
-    },
-    {
-     "namespace": "system",
-     "key": "min_refresh_rate",
-     "value": "135"
-    },
-    {
-     "namespace": "global",
-     "key": "user_preferred_refresh_rate",
-     "value": "135"
+      "id": "onyx-144hz-oc144",
+      "name": "Redmi Turbo 4 Pro (onyx) 144Hz 临时屏幕超频（实验性，未上机）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
+      "moduleName": "oc144",
+      "koPath": "ko/onyx/oc144.ko",
+      "sha256": "58e23adde359bbafaeaa261c944c28217855456e392352be4fa0ef5c79708c59",
+      "size": 23672,
+      "insmodParams": "inject=1",
+      "targetFps": 144,
+      "targetClockHz": 1333188000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "144"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "144"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OC144 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-144hz.json",
+        "sha256": "59efc65e70719e3c2b15869b2c5b5b3518fca6c05e13256107ea676e46c590c9",
+        "size": 3554
+      },
+      "notes": "实验性，未经真机验证（用户 2027-01-01 指示真机测试暂缓）。基于已验证 oc136b v3.0 就地改写核心，挂接点/偏移/一次性触发约束不变；目标参数化：new_fps 默认 144、new_clk_hz 默认 1333188000（=1110990000×144/120 精确线性），DRM pixel clock 561853 kHz，mode name 144vid。静态 ABI 核对全部通过（vermagic/KCFI a6c5b136/cleanup@0x5b8/14 项 CRC 对齐设备已接受的 v3.0 基线，tools/verify_ko_abi.py）。风险：1333.188MHz 超出同面板 DTBO 实测约 1272MHz 的轻微异常界限，直试可能花屏/黑屏；必须按 devices/onyx.md「144 Hz 实验性条目」的阶梯方案逐档验证（每轮重启清场、单次 1035 触发后立即重启 HWC），全档稳定后方可升级 verified。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc144.c",
+      "builtAt": {
+        "date": "2027-01-01",
+        "commit": "e95047c"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+      "moduleVersion": "1.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未上机；静态 ABI 核对通过（见 devices/onyx.md）。真机验收判据：com.hm.fps 读数、set_mode clk_rate、CTF/failed to find mode 计数、熄屏→AOD 关闭→开屏复测；阶梯 1250→1272→1290→1310→1333.188MHz"
     }
-   ],
-   "restartHwc": "vendor.qti.hardware.display.composer-service",
-   "verifyLog": "OC136 IN-PLACE REWRITE",
-   "profile": {
-    "path": "profiles/onyx-135hz-v3.1.json",
-    "sha256": "0f24d09a944cd418965117de9b2a2d9274eea3b55fd606f9ceea7ef86cd3c72e",
-    "size": 3176
-   },
-   "notes": "experimental 未验证：勿作为默认；启用前 App 会二次确认。就地改写 120Hz 档为 135Hz / 1250MHz，同时在 REC3 保留 120Hz fallback（原生 priv_info/cmd_sets 避免 LP1 冲突）供 dsi_display_find_mode 命中，避免运行时 120Hz 请求触发 find_mode 风暴；同步更新 DRM mode clock 与 priv_info 时钟；仅修改运行内存，不写分区，重启后失效。",
-   "status": "experimental",
-   "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
-   "sourcePath": "src/oc136b.c",
-   "builtAt": {
-    "date": "2026-12-26",
-    "commit": "d71d9d3"
-   },
-   "license": "GPL-2.0-only",
-   "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
-   "moduleVersion": "3.1",
-   "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
-   "baseFps": 120,
-   "baseClockHz": 1110990000,
-   "strategy": "in-place-rewrite",
-   "verifyMethod": "历史测试记录（2026-12-26）：com.hm.fps=135 Hz、0 failed to find mode；2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），标记为实验性/未验证"
-  },
-  {
-   "id": "onyx-135hz-oc136b-v3.0",
-   "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频（首选）",
-   "device": "onyx",
-   "kernelRelease": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
-   "fingerprint": "Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM",
-   "moduleName": "oc136b",
-   "koPath": "ko/onyx/oc136b-v3.0.ko",
-   "sha256": "1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b",
-   "size": 33152,
-   "insmodParams": "inject=1",
-   "targetFps": 135,
-   "targetClockHz": 1250000000,
-   "vendor": "MIUI",
-   "settings": [
-    {
-     "namespace": "secure",
-     "key": "miui_refresh_rate",
-     "value": "135"
-    },
-    {
-     "namespace": "secure",
-     "key": "user_refresh_rate",
-     "value": "135"
-    },
-    {
-     "namespace": "system",
-     "key": "is_smart_fps",
-     "value": "0"
-    },
-    {
-     "namespace": "system",
-     "key": "peak_refresh_rate",
-     "value": "135"
-    },
-    {
-     "namespace": "system",
-     "key": "min_refresh_rate",
-     "value": "135"
-    },
-    {
-     "namespace": "global",
-     "key": "user_preferred_refresh_rate",
-     "value": "135"
-    }
-   ],
-   "restartHwc": "vendor.qti.hardware.display.composer-service",
-   "verifyLog": "OC136 IN-PLACE REWRITE",
-   "profile": {
-    "path": "profiles/onyx-135hz-v3.0.json",
-    "sha256": "a5577d381cc54b826dc07b4164668c4ee95f6163369692ef34d700ad353e5f68",
-    "size": 3029
-   },
-   "notes": "首选版本：版本号 3.2 仅用于排序前置，二进制为已验证的 v3.0 构建（SHA 1702244363ee…，33152 B）。就地改写 120Hz 档为 135Hz / 1250MHz（不保留 120Hz fallback）。2026-12-27 运行时真机验证：insmod inject=1 → 单次 `service call SurfaceFlinger 1035 i32 2` 后 `i32 0` → 立即 kill composer-service → 等用户态重启（约 30–60s）后解锁+亮屏 → 写 6 条 MIUI settings（流程不再主动拉起任何第三方 App） → `1035 i32 0` 选 135 档。不要连续多次 1035 触发：改写后再次请求 120Hz 会触发 failed to find mode 风暴与闪屏。仅修改运行内存，不写分区，重启后失效。",
-   "status": "verified",
-   "sourceRepo": "https://github.com/Firef1yfly/onyx-135hz-oc-research",
-   "sourcePath": "src/oc136b-v3.0.c",
-   "verifiedOn": "2026-12-27",
-   "builtAt": {
-    "date": "2026-12-26",
-    "commit": "d71d9d3"
-   },
-   "license": "GPL-2.0-only",
-   "kernelVersion": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
-   "moduleVersion": "3.2",
-   "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
-   "baseFps": 120,
-   "baseClockHz": 1110990000,
-   "strategy": "in-place-rewrite",
-   "verifyMethod": "com.hm.fps (Display.getRefreshRate) = 135 Hz；activeMode=135Hz(id0)、baseMode render(0,135)、set_mode clk=1250000000、0 Command transfer failed；熄屏到 AOD 关闭再开屏仍 135"
-  }
- ]
+  ]
 }
