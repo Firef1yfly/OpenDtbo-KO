@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "onyx-135hz-oc135",
-  "title": "Redmi Turbo 4 Pro (onyx) 135Hz 原地改写 · oc144 方法对照构建 v1.1",
+  "title": "Redmi Turbo 4 Pro (onyx) 135Hz 原地改写 · v1.1 对照构建（已验证）",
   "status": "experimental",
   "vendor": "MIUI",
   "targetFps": 135,
@@ -9,52 +9,220 @@
   "moduleName": "oc135",
   "insmodParams": "inject=1",
   "notes": "对照（A/B）构建：与 oc144 同一份代码路径，仅目标值改回已验证的 135Hz / 1250MHz（oc136b v3.0 同值）。用于判定 oc144@1333MHz 首测的 LP 路径 S1 黑屏是时钟/面板裕量问题还是代码问题：本条目若与 v3.0 行为一致（含熄屏→AOD 关闭→开屏两次循环存活），则证明方法无误。与 v3.0 的唯一有意差异：DRM pixel clock 由时钟比例推导为 526794 kHz（v3.0 手写 fps 比例值 526737，差 0.011%，仅信息字段）。",
-  "requirements": { "needsUnlock": true, "needsForegroundApp": true, "needsUserSpaceRestartWait": true },
+  "requirements": {
+    "needsUnlock": true,
+    "needsForegroundApp": true,
+    "needsUserSpaceRestartWait": true
+  },
   "settings": [
-    { "namespace": "system", "key": "peak_refresh_rate", "value": "135", "phase": "pre" },
-    { "namespace": "system", "key": "min_refresh_rate", "value": "135", "phase": "pre" },
-    { "namespace": "global", "key": "user_preferred_refresh_rate", "value": "135", "phase": "pre" },
-    { "namespace": "secure", "key": "user_refresh_rate", "value": "120", "phase": "pre" },
-    { "namespace": "secure", "key": "miui_refresh_rate", "value": "135", "phase": "post" },
-    { "namespace": "secure", "key": "user_refresh_rate", "value": "135", "phase": "post" },
-    { "namespace": "system", "key": "is_smart_fps", "value": "0", "phase": "post" }
+    {
+      "namespace": "system",
+      "key": "peak_refresh_rate",
+      "value": "135",
+      "phase": "pre"
+    },
+    {
+      "namespace": "system",
+      "key": "min_refresh_rate",
+      "value": "135",
+      "phase": "pre"
+    },
+    {
+      "namespace": "global",
+      "key": "user_preferred_refresh_rate",
+      "value": "135",
+      "phase": "pre"
+    },
+    {
+      "namespace": "secure",
+      "key": "user_refresh_rate",
+      "value": "120",
+      "phase": "pre"
+    },
+    {
+      "namespace": "secure",
+      "key": "miui_refresh_rate",
+      "value": "135",
+      "phase": "post"
+    },
+    {
+      "namespace": "secure",
+      "key": "user_refresh_rate",
+      "value": "135",
+      "phase": "post"
+    },
+    {
+      "namespace": "system",
+      "key": "is_smart_fps",
+      "value": "0",
+      "phase": "post"
+    }
   ],
   "steps": [
-    { "op": "requireAwakeUnlocked", "promptUnlock": true },
-    { "op": "keepAwake", "enable": true },
-    { "op": "applySettings", "phase": "pre" },
-    { "op": "insmod" },
-    { "op": "surfaceflingerModeTrigger", "code": 1035, "args": [2, 0], "delaysMs": [1000, 2000], "repeat": 1, "note": "只触发一次，禁止循环" },
-    { "op": "killProcess", "process": "vendor.qti.hardware.display.composer-service", "signal": "TERM", "immediately": true },
-    { "op": "waitUserSpaceRestart", "minSec": 30, "maxSec": 90, "watch": ["zygote64", "system_server", "surfaceflinger"] },
-    { "op": "requireAwakeUnlocked", "promptUnlock": true },
-    { "op": "surfaceflingerModeTrigger", "code": 1035, "args": [0], "delaysMs": [0], "repeat": 1 },
-    { "op": "applySettings", "phase": "post", "requireAwakeUnlockedForeground": true },
-    { "op": "verify" },
-    { "op": "screenOff", "keyevent": 26, "waitAodOff": true, "expectBacklight": 0, "timeoutSec": 90 },
-    { "op": "screenOn", "keyevent": 26 },
-    { "op": "requireAwakeUnlocked", "promptUnlock": true },
-    { "op": "verify" },
-    { "op": "screenOff", "keyevent": 26, "waitAodOff": true, "expectBacklight": 0, "timeoutSec": 90 },
-    { "op": "screenOn", "keyevent": 26 },
-    { "op": "requireAwakeUnlocked", "promptUnlock": true },
-    { "op": "verify" },
-    { "op": "keepAwake", "enable": false }
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "keepAwake",
+      "enable": true
+    },
+    {
+      "op": "applySettings",
+      "phase": "pre"
+    },
+    {
+      "op": "insmod"
+    },
+    {
+      "op": "surfaceflingerModeTrigger",
+      "code": 1035,
+      "args": [
+        2,
+        0
+      ],
+      "delaysMs": [
+        1000,
+        2000
+      ],
+      "repeat": 1,
+      "note": "只触发一次，禁止循环"
+    },
+    {
+      "op": "killProcess",
+      "process": "vendor.qti.hardware.display.composer-service",
+      "signal": "TERM",
+      "immediately": true
+    },
+    {
+      "op": "waitUserSpaceRestart",
+      "minSec": 30,
+      "maxSec": 90,
+      "watch": [
+        "zygote64",
+        "system_server",
+        "surfaceflinger"
+      ]
+    },
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "surfaceflingerModeTrigger",
+      "code": 1035,
+      "args": [
+        0
+      ],
+      "delaysMs": [
+        0
+      ],
+      "repeat": 1
+    },
+    {
+      "op": "applySettings",
+      "phase": "post",
+      "requireAwakeUnlockedForeground": true
+    },
+    {
+      "op": "verify"
+    },
+    {
+      "op": "screenOff",
+      "keyevent": 26,
+      "waitAodOff": true,
+      "expectBacklight": 0,
+      "timeoutSec": 90
+    },
+    {
+      "op": "screenOn",
+      "keyevent": 26
+    },
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "verify"
+    },
+    {
+      "op": "screenOff",
+      "keyevent": 26,
+      "waitAodOff": true,
+      "expectBacklight": 0,
+      "timeoutSec": 90
+    },
+    {
+      "op": "screenOn",
+      "keyevent": 26
+    },
+    {
+      "op": "requireAwakeUnlocked",
+      "promptUnlock": true
+    },
+    {
+      "op": "verify"
+    },
+    {
+      "op": "keepAwake",
+      "enable": false
+    }
   ],
   "verify": {
     "checks": [
-      { "type": "moduleLoaded", "module": "oc135" },
-      { "type": "dmesgContains", "pattern": "OC135 IN-PLACE REWRITE" },
-      { "type": "drmModesContain", "expect": "135vid" },
-      { "type": "dumpsysDisplayContains", "pattern": "mSupportedRefreshRates=[135" },
-      { "type": "activeModeFps", "expectFps": 135 },
-      { "type": "baseModeRenderFps", "expectFps": 135 },
-      { "type": "surfaceflingerFpsCur", "expectFps": 135 },
-      { "type": "dmesgContains", "pattern": "clk_rate=1250000000" },
-      { "type": "appText", "package": "com.hm.fps", "pattern": "当前刷新率", "expectFps": 135, "toleranceFps": [120, 135] },
-      { "type": "noCommandTransferFailed" },
-      { "type": "failedModeCountNotGrowing" }
+      {
+        "type": "moduleLoaded",
+        "module": "oc135"
+      },
+      {
+        "type": "dmesgContains",
+        "pattern": "OC135 IN-PLACE REWRITE"
+      },
+      {
+        "type": "drmModesContain",
+        "expect": "135vid"
+      },
+      {
+        "type": "dumpsysDisplayContains",
+        "pattern": "mSupportedRefreshRates=[135"
+      },
+      {
+        "type": "activeModeFps",
+        "expectFps": 135
+      },
+      {
+        "type": "baseModeRenderFps",
+        "expectFps": 135
+      },
+      {
+        "type": "surfaceflingerFpsCur",
+        "expectFps": 135
+      },
+      {
+        "type": "dmesgContains",
+        "pattern": "clk_rate=1250000000"
+      },
+      {
+        "type": "appText",
+        "package": "com.hm.fps",
+        "pattern": "当前刷新率",
+        "expectFps": 135,
+        "toleranceFps": [
+          120,
+          135
+        ]
+      },
+      {
+        "type": "noCommandTransferFailed"
+      },
+      {
+        "type": "failedModeCountNotGrowing"
+      }
     ]
   },
-  "restore": { "rmmod": true, "restoreSettings": true, "rebootRequired": true }
+  "restore": {
+    "rmmod": true,
+    "restoreSettings": true,
+    "rebootRequired": true
+  }
 }
