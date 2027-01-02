@@ -32,14 +32,17 @@
 | Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 141 Hz / 1305 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-141hz-oc1305`](devices/onyx.md) |
 | Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 143 Hz / 1320 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-143hz-oc1320`](devices/onyx.md) |
 | Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` | 144 Hz / 1330 MHz（LP 阶梯单档，编译期固化） | 实验性（未真机） | [`onyx-144hz-oc1330`](devices/onyx.md) |
+| Redmi Turbo 4 Pro (25053RT47C) | `onyx` | `6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k` | 135 Hz / 1250 MHz（旧内核适配：priv 时钟 +0xf18） | 实验性（未真机） | [`onyx-135hz-oc136b-v3.0-ab15511674`](devices/onyx.md) |
 
 更新时间见 [`catalog.json`](catalog.json) 的 `updatedAt` 字段。
 
 ## 匹配与加载约定
 
 1. `device` 必须与 `ro.product.device` 一致（忽略大小写）。
-2. `kernelRelease` 必须与 `uname -r` **完全一致**。KO 的 `vermagic`、KCFI type-ID、符号 CRC 与
-   `struct module` 布局均绑定具体内核构建，同机型不同内核版本也不能混用。
+2. `kernelRelease` 必须与 `uname -r` **完全一致**。内核加载 ABI（vermagic 后缀、KCFI type-ID、
+   `android15-8` KMI 符号 CRC、`struct module` 布局）按 KMI 代际保持稳定，但厂商驱动结构偏移
+   可能随 OTA 变化（如 onyx 旧内核 `ab15511674` 的 `priv_info` 时钟偏移为 `+0xf18`，新内核为
+   `+0xf78`），因此仍需按 `device + kernelRelease` 逐条提供并校验对应 KO。
 3. `koPath` 指向的二进制必须满足 `sha256` 与 `size` 双重校验；App 先写临时文件，校验通过后才缓存使用。
 4. 条目可带 `profile` 字段引用 `profiles/` 下的档位描述文件（启用配方：分阶段 settings、有序操作步骤、验收项与恢复策略）；
    App 按 profile 通用解释执行，不再硬编码某一机型的启用流程。无 `profile` 时回退旧的 `settings` / `restartHwc` 行为。

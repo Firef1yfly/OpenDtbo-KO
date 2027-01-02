@@ -704,6 +704,75 @@
       "baseClockHz": 1110990000,
       "strategy": "in-place-rewrite",
       "verifyMethod": "未真机验证（阶梯单档，用户自测）。判据：clk_rate=1265000000 + com.hm.fps≈137 + 两轮 LP 无黑 + CTF=0"
+    },
+    {
+      "id": "onyx-135hz-oc136b-v3.0-ab15511674",
+      "name": "Redmi Turbo 4 Pro (onyx) 135Hz 临时屏幕超频（旧内核适配）",
+      "device": "onyx",
+      "kernelRelease": "6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k",
+      "moduleName": "oc136b",
+      "koPath": "ko/onyx/oc136b-ab15511674.ko",
+      "sha256": "0d52c720afae8ea0f77cd4496abf16a8c67dc40142b8d2c29f565f829e2dfa76",
+      "size": 33192,
+      "insmodParams": "inject=1",
+      "targetFps": 135,
+      "targetClockHz": 1250000000,
+      "vendor": "MIUI",
+      "settings": [
+        {
+          "namespace": "secure",
+          "key": "miui_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "secure",
+          "key": "user_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "is_smart_fps",
+          "value": "0"
+        },
+        {
+          "namespace": "system",
+          "key": "peak_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "system",
+          "key": "min_refresh_rate",
+          "value": "135"
+        },
+        {
+          "namespace": "global",
+          "key": "user_preferred_refresh_rate",
+          "value": "135"
+        }
+      ],
+      "restartHwc": "vendor.qti.hardware.display.composer-service",
+      "verifyLog": "OC136 IN-PLACE REWRITE",
+      "profile": {
+        "path": "profiles/onyx-135hz-v3.0-ab15511674.json",
+        "sha256": "a4c2765ab867fe9a1979af7b1269acec4eb8221f331f9b36a5f7e48361556a41",
+        "size": 3591
+      },
+      "notes": "实验性（未在该内核真机验证）：适配旧 ROM（如 HyperOS 3.0.305.0，Android 16）内核 ab15511674。旧 msm_drm.ko 的 priv_info->clk_rate_hz 位于 +0xf18（新内核为 +0xf78；差 0x60 因 cmd_set 槽位数不同 0xa3→0x9f），本 KO 专用该布局，并在写 priv 前 fail-closed 校验源值，不匹配整体中止不写任何字段。就地改写 120Hz 档为 135Hz/1250MHz，仅改运行内存、重启失效。启用前请确认不是 120Hz fallback 相关实验版本。",
+      "status": "experimental",
+      "sourceRepo": "https://github.com/Firef1yfly/OpenDtbo-KO",
+      "sourcePath": "src/oc136b-ab15511674.c",
+      "builtAt": {
+        "date": "2027-01-02",
+        "commit": "20db3b4"
+      },
+      "license": "GPL-2.0-only",
+      "kernelVersion": "6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k",
+      "moduleVersion": "3.0",
+      "vermagic": "6.6.118-4k-ge148935a1d48-dirty SMP preempt mod_unload modversions aarch64",
+      "baseFps": 120,
+      "baseClockHz": 1110990000,
+      "strategy": "in-place-rewrite",
+      "verifyMethod": "未真机验证；静态核对：旧 ROM vendor_dlkm 490 个厂商模块 __versions 对照 19/20 个导入符号 CRC 一致（copy_from_kernel_nofault 为同 KMI 核心导出未出现在厂商模块）、struct module cleanup@0x5b8、旧 msm_drm.ko 反汇编确认仅 priv_info clk 偏移 0xf78→0xf18，其余偏移与 v3.0 一致"
     }
   ]
 }

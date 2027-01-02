@@ -94,12 +94,16 @@ onyx 的设备、指纹、内核串与 `vermagic` 示例见 [`devices/onyx.md`](
 
 Linux 内核加载模块时逐项校验：
 
-1. `vermagic`：内核版本字符串、配置标志与架构，与具体内核构建绑定；
-2. 符号 CRC（`CONFIG_MODVERSIONS`）：每个引用的内核符号都有构建期 CRC，跨内核不可复用；
+1. `vermagic`：开启 `CONFIG_MODVERSIONS` 且模块带 `__versions` 时，`same_magic()` 跳过第一个
+   空格前的 release 串，只比较配置标志与架构（`SMP preempt mod_unload modversions aarch64`）；
+2. 符号 CRC（`CONFIG_MODVERSIONS`）：同一 KMI 代际（如 `android15-8`）内 CRC 固定，跨 KMI 代际不可复用；
 3. KCFI type-ID（`CONFIG_CFI_CLANG`）：`.init.text` 入口的 type-ID 前缀必须与目标内核一致；
-4. `struct module` 布局：受 `CONFIG_DEBUG_INFO_BTF_MODULES` 等配置影响，
+4. `struct module` 布局：受 `CONFIG_DEBUG_INFO_BTF_MODULES` 等配置影响，同 KMI 布局一致，
    布局不一致会在 `mod_sysfs_setup` 阶段崩溃。
 
+以上是内核加载 ABI；KO 是否正确修改厂商驱动还取决于该 ROM 的厂商模块
+（如 onyx 的 `msm_drm.ko`）内部结构偏移，这些偏移不属 KMI 保证范围，可能随 OTA 变化
+（见 `devices/onyx.md` 中 `ab16143355` 与 `ab15511674` 的 `priv_info` 偏移差异）。
 App 按 `device` 与 `uname -r` 精确匹配条目，仓库无对应条目时显示「不支持」，这是有意的限制。
 
 ### 6.2 vermagic 与 kernelRelease

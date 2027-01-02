@@ -25,6 +25,7 @@
 - 阶梯档（v1.0，实验性，未真机）：ID `onyx-143hz-oc1320`，`ko/onyx/oc1320.ko`，23704 字节，SHA-256 `7cea8e4ac3ef629bbe76747ae0fce2da82956800441f86ca86a87a04c7f36083`，`insmod inject=1` 即烧录 1320000000MHz≈143Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
 - 阶梯档（v1.0，实验性，未真机）：ID `onyx-144hz-oc1330`，`ko/onyx/oc1330.ko`，23704 字节，SHA-256 `7c37531c09dea132cae529b8dddcbd2ab60d424c1619738b0fcb50e2557732f8`，`insmod inject=1` 即烧录 1330000000MHz≈144Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
 - 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1265`，`ko/onyx/oc1265.ko`，23704 字节，SHA-256 `04c68f0748bccc01d48bd2d57f66f1c5607d2c997a72f129f2779526cd26cd13`，`insmod inject=1` 即烧录 1265MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)。对应用户 DTBO 实测「1265=144档实跑137+」稳定点，用于钉死 1250 与 1272 之间的上限
+- 旧内核适配（v3.0，实验性，未在该内核真机验证）：ID `onyx-135hz-oc136b-v3.0-ab15511674`，`ko/onyx/oc136b-ab15511674.ko`，33192 字节，SHA-256 `0d52c720afae8ea0f77cd4496abf16a8c67dc40142b8d2c29f565f829e2dfa76`，源码 [`src/oc136b-ab15511674.c`](../src/oc136b-ab15511674.c)。适配 `6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k`（HyperOS 3 / Android 16 一类旧 ROM）；旧 ROM 厂商 `msm_drm.ko` 的 `priv_info->clk_rate_hz` 位于 `+0xf18`（新内核 `+0xf78`），详见下文「旧内核 ab15511674 适配」
 - 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
@@ -177,9 +178,68 @@ oc144 首测黑屏归因于 1333.188MHz 超出面板 LP 路径裕量，非本方
 `profiles/onyx-135hz-oc135.json` 已在 verify 步骤后追加第二轮熄屏→开屏复测。
 状态 experimental，待用户真机 A/B 结果。
 
+## 旧内核 ab15511674 适配（HyperOS 3 / Android 16）
+
+同一型号 onyx 在旧 ROM（如 HyperOS 3.0.305.0，Android 16）上运行
+`6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k`，用户态看到的「内核版本不匹配」
+是 App 按 `kernelRelease` 精确匹配目录条目的结果。逐层核对结论：
+
+### 内核加载 ABI（同一 android15-8 KMI）
+
+- `CONFIG_MODVERSIONS=y` 时内核 `same_magic()` 只比较 vermagic 第一个空格之后的部分，
+  release 串不参与比较（v3.0 KO 本身以 `vermagic=6.6.118-4k-ge148935a1d48-dirty …`
+  在设备 `6.6.118-android15-8-g0908354dac1b-ab16143355-4k` 上加载成功即是实证）；
+- 从 OS3.0.305.0.WOLCNXM 全量包（8.39 GB，boot/vendor_dlkm/system_dlkm 分区按 payload
+  的 XZ/BZ2 块经 HTTP Range 抽取）取出旧 ROM 490 个模块（vendor_dlkm 394 + system_dlkm 96）
+  的 `__versions`：与 v3.0 KO 导入的 20 个符号逐一对照，19 个直接命中同 CRC（含
+  `register_kprobe`/`unregister_kprobe`/`queue_work_on`/`system_wq`/`drm_kms_helper_hotplug_event`/
+  `ksize`/`mutex_lock`/`__kmalloc` 等），余下 `copy_from_kernel_nofault` 未出现在厂商模块中，
+  属同一 KMI 核心导出；
+- 旧 ROM 厂商模块 `cleanup_module` 重定位偏移仍为 `0x5b8`（struct module 布局一致）；
+- 旧 ROM boot 镜像内核串确认为 `6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k`
+  （kleaf@build-host，clang 18.0.0，2026-05-28）。
+
+### 厂商驱动偏移（必须换 KO 的原因）
+
+旧 ROM `vendor_dlkm` 的 `msm_drm.ko` 为 6,038,264 字节（SHA-256 `cf6730407bc09ac3…`），
+新版为 6,088,512 字节（SHA-256 `7840b9394c00c2ff…`），两者均 vermagic
+`6.6.57-android15-8-4k`。反汇编逐项对照：
+
+| 字段 | 新 v3.0 | 旧 ab15511674 | 证据（旧 msm_drm.ko） |
+| --- | --- | --- | --- |
+| display->modes | `+0x318` | `+0x318` | `dsi_display_get_modes_helper` `f9418e74` |
+| display->panel | `+0x108` | `+0x108` | `set_mode` `f9408408` 等 |
+| panel mode count | `+0x5ac` | `+0x5ac` | `dsi_display_find_mode` `b945ad17` |
+| mode stride | `0xd8` | `0xd8` | 多处 `mov w8,#0xd8` |
+| mode fps / clk / priv | `0x2c / 0x30 / 0xd0` | `0x2c / 0x30 / 0xd0` | `set_mode` `b9402eb4` 等 |
+| priv_info->clk_rate_hz | `+0xf78` | **`+0xf18`** | `set_mode` `1646ec` `ldr x4,[x9,#0xf18]`；`host_cfg` `176e1c` `add x8,x8,#0xf18`；`transfer_time` `1631d0/1631e4` `priv+0xf00/0xf0c`（新 `+0xf60/+0xf6c`） |
+| priv 传输时间下限 | `+0xf64` | `+0xf04` | 同上 |
+| display->connector | `+0x10` | `+0x10` | `dsi_display` 公开头文件字段顺序，面板/模式偏移同构佐证 |
+
+差异根因：旧驱动 `dsi_panel_tx_cmd_set` 的 type 上界为 `cmp w1,#0x9f`（新 `#0xa3`），
+`dsi_display_mode_priv_info` 的 `cmd_sets[]` 少 4 槽（4×0x18=0x60），其后所有字段前移 0x60。
+因此旧内核**必须单独构建**带旧偏移的 KO；`oc136b-ab15511674.c` 按此改写，并额外把 priv
+时钟校验升级为 fail-closed 硬门禁（不匹配直接中止，不写 mode 字段，避免新驱动上出现
+「mode 1250MHz / priv 1110.99MHz」的中间态）。
+
+面板时序数据同样一致：旧 ROM `dtbo`（fragment@93/94 的 o10u 两种面板配置）中
+`qcom,dsi-supported-dfps-list = [120, 90, 60, 30]`、`timing@0` 的
+`qcom,mdss-dsi-panel-framerate = 120`、`qcom,mdss-dsi-panel-clockrate = 1110990000`、
+分辨率 1280×2772，与 KO 的 `count == 4`、`REC0 fps=120 / clk=1110990000` 门禁吻合。
+
+### 静态核对（2027-01-02）
+
+- `tools/verify_ko_abi.py` 全过：vermagic 逐字符一致、`.init.text` 首 word `a6c5b136`、
+  `cleanup_module@0x5b8`、20 条 `__versions` 与基线一致、section 完整；
+- 编译方式同 `scripts/build_ladder.sh`（clang-22 / ld.lld-22 / gki66_restore BTF_MODULES=1）；
+- **未在该内核真机运行**：条目为 `experimental`，启用流程与 v3.0 相同；
+  若加载后无 `OC136 IN-PLACE REWRITE` 或驱动日志出现 `priv clk not 1110MHz`，说明该 ROM
+  的 vendor_dlkm 布局仍不同，KO 会 fail-closed 不写入，需抓取该机 `msm_drm.ko` 重新定位。
+
 ## 注意事项
 
 - 仅适用于上述 `device` 与 `kernelRelease` 完全一致的设备；换内核或 OTA 后需重新编译匹配条目。
+- 旧内核条目（`ab15511674`）尚未真机验证，仅静态核对通过；同型号不同 OTA 的 vendor_dlkm 可能再变，首次使用请查看 dmesg 中是否出现 `OC136 IN-PLACE REWRITE`。
 - v3.0 运行时：`1035` 只触发一次后立即重启 HWC；**禁止连续多次触发**（改写后再次请求 120Hz 会触发 `failed to find mode` 风暴/闪屏）。v3.1 的 REC3 120Hz fallback 可避免该风暴。
 - 写完 3 条 settings 后若 `com.hm.fps` 仍显示 120，做一次熄屏到 AOD 关闭（约 30s）再开屏解锁即可稳定读到 135。
 - 关闭方式：`rmmod oc136b` + 恢复 settings + 重启 HWC 可结束模块作用；`rmmod` 不会回滚已就地改写的 mode / 时钟，彻底恢复原厂需重启手机（重启后内存改写自动失效）。
