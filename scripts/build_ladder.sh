@@ -3,7 +3,7 @@
 # 用法: bash scripts/build_ladder.sh [clk_hz:fps ...]     缺省为 5 档标准阶梯
 # 依赖: clang-22、/tmp/llvmbin/ld.lld、gki66_restore（BTF_MODULES=1，见 ADAPTATION §6.3）、
 #       tools/verify_ko_abi.py、真机验证基线 v3.0 ko 与 msm_drm Module.symvers。
-# 产物: ko/onyx/oc<MHz>.ko + out/ladder/<name>.{ko,json}
+# 产物: ko/onyx/onyx<fps>.ko + out/ladder/<name>.{ko,json}
 # fail-closed: 任一门禁失败即整体退出非零，不产出半验证 KO。
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,6 +18,13 @@ mkdir -p out/ladder ko/onyx
 
 for L in $LEVELS; do
   CLK="${L%%:*}"; FPS="${L##*:}"; MHZ=$((CLK/1000000)); NAME="oc${MHZ}"; TAG="OCL${MHZ}"
+  # 产物文件名规范：onyx<fps>.ko（同 fps 的备选时钟档加 -<MHz> 后缀），
+  # 内部模块名（NAME）仍为 oc<MHz>，保持与 catalog.moduleName / profile 一致。
+  case "$MHZ:$FPS" in
+    1272:137) KOFILE="onyx137-1272.ko" ;;
+    1330:144) KOFILE="onyx144-1330.ko" ;;
+    *) KOFILE="onyx${FPS}.ko" ;;
+  esac
   SRC=src/oc_ladder.c
   STG="out/ladder/$NAME.ko"
   echo "== $NAME ($MHZ MHz / ${FPS}Hz) =="
@@ -44,9 +51,9 @@ for L in $LEVELS; do
   PREF=$(llvm-readelf -x .init.text "$STG" | grep -m1 '^0x00000000' | awk '{print $2}')
   [ "$PREF" = "a6c5b136" ] || { echo "FAIL: $NAME KCFI prefix $PREF"; exit 1; }
   python3 tools/verify_ko_abi.py "$STG" --baseline-ko "$BASE_V30" --baseline-symvers "$SYMVERS" --vermagic "$VERMAGIC" | tail -1
-  cp "$STG" "ko/onyx/$NAME.ko"
-  SHA=$(sha256sum "ko/onyx/$NAME.ko" | cut -d' ' -f1)
-  SZ=$(stat -c%s "ko/onyx/$NAME.ko")
+  cp "$STG" "ko/onyx/$KOFILE"
+  SHA=$(sha256sum "ko/onyx/$KOFILE" | cut -d' ' -f1)
+  SZ=$(stat -c%s "ko/onyx/$KOFILE")
   cat > "out/ladder/$NAME.json" <<EOF
 {"name":"$NAME","tag":"$TAG","clkHz":$CLK,"fps":$FPS,"sha256":"$SHA","size":$SZ}
 EOF

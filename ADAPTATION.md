@@ -205,8 +205,8 @@ onyx 的参考文件：`profiles/onyx-135hz-v3.0.json`（verified）与
 
 ## 12. 参考实现
 
-- 已验证：`src/oc136b-v3.0.c`、`ko/onyx/oc136b-v3.0.ko`、`profiles/onyx-135hz-v3.0.json`
-- 实验性：`src/oc136b.c`、`ko/onyx/oc136b.ko`、`profiles/onyx-135hz-v3.1.json`
+- 已验证：`src/oc136b-v3.0.c`、`ko/onyx/onyx135-legacy.ko`、`profiles/onyx-135hz-v3.0.json`
+- 实验性：`src/oc136b.c`、`ko/onyx/onyx135-fallback.ko`、`profiles/onyx-135hz-v3.1.json`
 - 单机型记录：[`devices/onyx.md`](devices/onyx.md)
 - 字段规范：[`CATALOG_SCHEMA.md`](CATALOG_SCHEMA.md)
 - 收录与提交：[`CONTRIBUTING.md`](CONTRIBUTING.md)

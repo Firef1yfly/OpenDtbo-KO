@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # onyx LP-path 上限阶梯·单档测试。一次开机只测一个时钟（每轮一个变量）。
 # 用法: bash ladder_level.sh <CLK_HZ> <FPS_LABEL>      例: bash ladder_level.sh 1320000000 143
-# 前置: USB adb 已连 (SER=5d7b86fd)、/data/local/tmp/oc144.ko 已推送、KernelSU root。
+# 前置: USB adb 已连 (SER=5d7b86fd)、/data/local/tmp/onyx144.ko 已推送、KernelSU root。
 # 纪律: 干净开机 → insmod(参数化) → 单次 1035+立即 kill HWC → 真生效校验 →
 #       熄屏→AOD off→开屏 两轮 → 黑屏(持续 Awake 且 BL<=1 或 adb 失联)记 FAIL →
 #       清 stayon → 失败即 reboot 恢复(12-27 授权)，成功则留在运行态由调用方升降。
 set -uo pipefail
 SER="${SER:-5d7b86fd}"; CLK="${1:?CLK_HZ}"; FPS="${2:?FPS}"
-KO="${KO:-/data/local/tmp/oc144.ko}"
+KO="${KO:-/data/local/tmp/onyx144.ko}"
 LOG="/home/firefly/文档/ladder-${CLK}.log"
 A="adb -s $SER"; asu(){ $A shell "su -c '$1'" 2>/dev/null | tr -d '\r'; }
 ash(){ $A shell "$1" 2>/dev/null | tr -d '\r'; }

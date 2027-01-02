@@ -15,17 +15,17 @@
 
 ## 适配条目
 
-- 未验证（v3.1，实验性）：ID `onyx-135hz-oc136b`，`ko/onyx/oc136b.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)；REC3 保留 120Hz / 1110.99MHz fallback。2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），不作为已验证版本
-- 已验证（v3.0）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/oc136b-v3.0.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，运行时需按「注意事项」一次性触发并立即重启 HWC
-- 未上机（v1.0，实验性）：ID `onyx-144hz-oc144`，`ko/onyx/oc144.ko`，23672 字节，SHA-256 `58e23adde359bbafaeaa261c944c28217855456e392352be4fa0ef5c79708c59`，源码 [`src/oc144.c`](../src/oc144.c)。144Hz / 1333.188MHz 目标，静态核对通过，真机验证未完成，详见下文「144 Hz 实验性条目」
-- 已验证（v1.1 对照构建）：ID `onyx-135hz-oc135`，`ko/onyx/oc135.ko`，23672 字节，SHA-256 `97afa0fa3dedd5497598c09d0b45e4daa125a3616e7c27613af0cee1344ffbaa`，源码 [`src/oc135.c`](../src/oc135.c)。与 oc144 同一代码路径、目标值改回 135Hz/1250MHz（v3.0 同值）。2027-01-01 真机 A/B 通过：com.hm.fps=135、`clk_rate=1250000000`×8、DRM 135vid、CTF=0、`failed to find mode` 触发期后停增、两轮熄屏无黑屏。据此反证 oc144@1333MHz 首测黑屏系时钟 LP 裕量而非代码，详见「对照构建」章节
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1272`，`ko/onyx/oc1272.ko`，23704 字节，SHA-256 `dc24c88e5ab8a05bf58875e351396717253510e78674acc6badec23ad18595c4`，`insmod inject=1` 即烧录 1272000000MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-139hz-oc1290`，`ko/onyx/oc1290.ko`，23704 字节，SHA-256 `376b9c4d58aa0becccdf63d1e7bab6ad949cc79d1c36fa6b916315e055ca7f88`，`insmod inject=1` 即烧录 1290000000MHz≈139Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-141hz-oc1305`，`ko/onyx/oc1305.ko`，23704 字节，SHA-256 `fe9d101d50ab67c0c9a1a1388876c54521c9e3728c0e04d74eb4e9e75f108bbd`，`insmod inject=1` 即烧录 1305000000MHz≈141Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-143hz-oc1320`，`ko/onyx/oc1320.ko`，23704 字节，SHA-256 `7cea8e4ac3ef629bbe76747ae0fce2da82956800441f86ca86a87a04c7f36083`，`insmod inject=1` 即烧录 1320000000MHz≈143Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-144hz-oc1330`，`ko/onyx/oc1330.ko`，23704 字节，SHA-256 `7c37531c09dea132cae529b8dddcbd2ab60d424c1619738b0fcb50e2557732f8`，`insmod inject=1` 即烧录 1330000000MHz≈144Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
-- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1265`，`ko/onyx/oc1265.ko`，23704 字节，SHA-256 `04c68f0748bccc01d48bd2d57f66f1c5607d2c997a72f129f2779526cd26cd13`，`insmod inject=1` 即烧录 1265MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)。对应用户 DTBO 实测「1265=144档实跑137+」稳定点，用于钉死 1250 与 1272 之间的上限
-- 旧内核适配（v3.0，实验性，未在该内核真机验证）：ID `onyx-135hz-oc136b-v3.0-ab15511674`，`ko/onyx/oc136b-ab15511674.ko`，33192 字节，SHA-256 `0d52c720afae8ea0f77cd4496abf16a8c67dc40142b8d2c29f565f829e2dfa76`，源码 [`src/oc136b-ab15511674.c`](../src/oc136b-ab15511674.c)。适配 `6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k`（HyperOS 3 / Android 16 一类旧 ROM）；旧 ROM 厂商 `msm_drm.ko` 的 `priv_info->clk_rate_hz` 位于 `+0xf18`（新内核 `+0xf78`），详见下文「旧内核 ab15511674 适配」
+- 未验证（v3.1，实验性）：ID `onyx-135hz-oc136b`，`ko/onyx/onyx135-fallback.ko`，33536 字节，SHA-256 `810b90147d05fa8d28a55429e7517090b244c1341edcefbfa61a495dc0ac9f8e`，源码 [`src/oc136b.c`](../src/oc136b.c)；REC3 保留 120Hz / 1110.99MHz fallback。2026-12-27 复测在息屏至 AOD 关闭→开屏路径出现 S1 黑屏（Command transfer failed 0→28），不作为已验证版本
+- 已验证（v3.0）：ID `onyx-135hz-oc136b-v3.0`，`ko/onyx/onyx135-legacy.ko`，33152 字节，SHA-256 `1702244363ee1ea852e2482fb51e0ec9debe2006b648538d3041caaf273a995b`，源码 [`src/oc136b-v3.0.c`](../src/oc136b-v3.0.c)。未保留 120Hz fallback，运行时需按「注意事项」一次性触发并立即重启 HWC
+- 未上机（v1.0，实验性）：ID `onyx-144hz-oc144`，`ko/onyx/onyx144.ko`，23672 字节，SHA-256 `58e23adde359bbafaeaa261c944c28217855456e392352be4fa0ef5c79708c59`，源码 [`src/oc144.c`](../src/oc144.c)。144Hz / 1333.188MHz 目标，静态核对通过，真机验证未完成，详见下文「144 Hz 实验性条目」
+- 已验证（v1.1 对照构建）：ID `onyx-135hz-oc135`，`ko/onyx/onyx135.ko`，23672 字节，SHA-256 `97afa0fa3dedd5497598c09d0b45e4daa125a3616e7c27613af0cee1344ffbaa`，源码 [`src/oc135.c`](../src/oc135.c)。与 oc144 同一代码路径、目标值改回 135Hz/1250MHz（v3.0 同值）。2027-01-01 真机 A/B 通过：com.hm.fps=135、`clk_rate=1250000000`×8、DRM 135vid、CTF=0、`failed to find mode` 触发期后停增、两轮熄屏无黑屏。据此反证 oc144@1333MHz 首测黑屏系时钟 LP 裕量而非代码，详见「对照构建」章节
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1272`，`ko/onyx/onyx137-1272.ko`，23704 字节，SHA-256 `dc24c88e5ab8a05bf58875e351396717253510e78674acc6badec23ad18595c4`，`insmod inject=1` 即烧录 1272000000MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-139hz-oc1290`，`ko/onyx/onyx139.ko`，23704 字节，SHA-256 `376b9c4d58aa0becccdf63d1e7bab6ad949cc79d1c36fa6b916315e055ca7f88`，`insmod inject=1` 即烧录 1290000000MHz≈139Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-141hz-oc1305`，`ko/onyx/onyx141.ko`，23704 字节，SHA-256 `fe9d101d50ab67c0c9a1a1388876c54521c9e3728c0e04d74eb4e9e75f108bbd`，`insmod inject=1` 即烧录 1305000000MHz≈141Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-143hz-oc1320`，`ko/onyx/onyx143.ko`，23704 字节，SHA-256 `7cea8e4ac3ef629bbe76747ae0fce2da82956800441f86ca86a87a04c7f36083`，`insmod inject=1` 即烧录 1320000000MHz≈143Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-144hz-oc1330`，`ko/onyx/onyx144-1330.ko`，23704 字节，SHA-256 `7c37531c09dea132cae529b8dddcbd2ab60d424c1619738b0fcb50e2557732f8`，`insmod inject=1` 即烧录 1330000000MHz≈144Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)
+- 阶梯档（v1.0，实验性，未真机）：ID `onyx-137hz-oc1265`，`ko/onyx/onyx137.ko`，23704 字节，SHA-256 `04c68f0748bccc01d48bd2d57f66f1c5607d2c997a72f129f2779526cd26cd13`，`insmod inject=1` 即烧录 1265MHz≈137Hz，源码 [`src/oc_ladder.c`](../src/oc_ladder.c)。对应用户 DTBO 实测「1265=144档实跑137+」稳定点，用于钉死 1250 与 1272 之间的上限
+- 旧内核适配（v3.0，实验性，未在该内核真机验证）：ID `onyx-135hz-oc136b-v3.0-ab15511674`，`ko/onyx/onyx135-ab15511674.ko`，33192 字节，SHA-256 `0d52c720afae8ea0f77cd4496abf16a8c67dc40142b8d2c29f565f829e2dfa76`，源码 [`src/oc136b-ab15511674.c`](../src/oc136b-ab15511674.c)。适配 `6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k`（HyperOS 3 / Android 16 一类旧 ROM）；旧 ROM 厂商 `msm_drm.ko` 的 `priv_info->clk_rate_hz` 位于 `+0xf18`（新内核 `+0xf78`），详见下文「旧内核 ab15511674 适配」
 - 加载参数：`insmod <koPath> inject=1`
 
 ## 实现策略
@@ -57,7 +57,7 @@
 ## 验证证据（2026-12-27，v3.0 运行时复现）
 
 - 预置 `system peak_refresh_rate/min_refresh_rate=135`、`global user_preferred_refresh_rate=135`、`secure user_refresh_rate=120`；设备解锁、Awake、`com.hm.fps/.hm` 前台
-- `insmod oc136b-v3.0.ko inject=1`；单次 `service call SurfaceFlinger 1035 i32 2` → sleep 1 → `i32 0` → sleep 2 → 立即 `kill composer-service` 一次
+- `insmod onyx135-legacy.ko inject=1`；单次 `service call SurfaceFlinger 1035 i32 2` → sleep 1 → `i32 0` → sleep 2 → 立即 `kill composer-service` 一次
 - 等用户态软重启（zygote64/SurfaceFlinger/composer-service/system_server 新 PID，约 30–60s）完成后唤醒解锁 → `com.hm.fps` 前台 → `1035 i32 0` 选 mode0 → 写 `secure miui_refresh_rate=135`、`secure user_refresh_rate=135`、`system is_smart_fps=0`
 - 结果：DRM `135vid/90vid/60vid/30vid`，SF `[135.0, 90.0, 60.000004]`，`activeMode=135.00Hz(id=0)`，`baseModeId=1 render(0.0 135.0)`，`FPS cur:135`，`set_mode fps=135 clk_rate=1250000000`，`com.hm.fps` 连续读到 135（偶发 122–126），`Command transfer failed=0`，`failed to find mode` 仅触发期 21 条不再增长
 - 熄屏至 AOD 关闭（`keyevent 26` → 约 30s 后 BL=0）再开屏：BL=1365、CF/DSI=0，解锁后 `com.hm.fps` 仍 135
@@ -65,7 +65,7 @@
 
 ## 144 Hz 实验性条目（oc144 v1.0，已首测：活跃期真 144，LP 第二循环黑屏）
 
-`src/oc144.c` / `ko/onyx/oc144.ko` / `profiles/onyx-144hz.json`。挂接点、结构偏移、
+`src/oc144.c` / `ko/onyx/onyx144.ko` / `profiles/onyx-144hz.json`。挂接点、结构偏移、
 写入顺序与一次性触发约束完全沿用已验证的 v3.0 就地改写核心，仅目标值参数化：
 
 - `new_fps`（默认 144，允许范围 [121,165]）、`new_clk_hz`（默认 1333188000，允许范围
@@ -90,7 +90,7 @@
 
 ### 首测记录（2027-01-01 22:2x，用户真机，证据 `oc144-black-0101-dmesg.txt` 2.1MB）
 
-- `insmod oc144.ko inject=1`（默认 144Hz/1333188000Hz）→ 单次触发成功，dmesg
+- `insmod onyx144.ko inject=1`（默认 144Hz/1333188000Hz）→ 单次触发成功，dmesg
   `OC144 IN-PLACE REWRITE: 120Hz -> 144Hz/1333188000Hz`、DRM `561853kHz/144vid` 发布正常；
 - **活跃期真跑 1333.188MHz**：驱动 `set_mode clk_rate=1333188000 fps=144` 出现 10 次，
   首用约 3 分钟无异常 → 面板/链路在活跃路径可达 144 全速，高于 DTBO 时代观察的 ~1272 异常点；
@@ -114,7 +114,7 @@
 
 1. **重启**清场（就地改写不可 rmmod 回滚），开机后只读核对干净基线（无模块、120vid、CTF=0、
    `failed to find mode` 不增长）；
-2. `su -c 'insmod /data/local/tmp/oc144.ko inject=1 new_fps=<FPS> new_clk_hz=<CLK>'`，
+2. `su -c 'insmod /data/local/tmp/onyx144.ko inject=1 new_fps=<FPS> new_clk_hz=<CLK>'`，
    档位建议 `1272000000/137` → `1290000000/139` → `1305000000/141` → `1320000000/143`，
    按结果二分；1265MHz 及以下视为已知安全区不必重复；
 3. 单次 `1035 i32 2` → sleep 1 → `i32 0` → 立即 kill composer-service → 等软重启 →
@@ -126,12 +126,12 @@
 2027-01-01 起提供**单档 KO**（`oc1272/oc1290/oc1305/oc1320/oc1330`，源
 [`src/oc_ladder.c`](../src/oc_ladder.c)，批量构建 [`scripts/build_ladder.sh`](../scripts/build_ladder.sh)）：
 `insmod ocXXXX.ko inject=1` 即为本档，无需输入参数，App 目录直接选择；
-`oc144.ko` 保留用于任意频率覆盖。PC 侧亦可用
+`onyx144.ko` 保留用于任意频率覆盖。PC 侧亦可用
 [`scripts/ladder_level.sh`](../scripts/ladder_level.sh) 做单档自动化（每档独立开机、
 自动两轮 LP 复测、黑屏自动重启恢复）。
 
 1. 每轮开机基线先只读核对（无 oc144、DRM 无 144vid、settings 基线、CTF/FTM=0）；
-2. 第一轮 `insmod oc144.ko inject=1 new_fps=144 new_clk_hz=1250000000`：仅证明管线在
+2. 第一轮 `insmod onyx144.ko inject=1 new_fps=144 new_clk_hz=1250000000`：仅证明管线在
    已知安全时钟下可用（预期实际 ≈135~136Hz，以 `com.hm.fps` 读数为准，不以模块日志判生效）；
 3. 之后每轮只改 `new_clk_hz`（1250→1272→1290→1310→1333.188MHz，重启一次进一档），
    每档记录 com.hm.fps、`set_mode clk_rate`、CTF/`failed to find mode` 计数、

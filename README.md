@@ -44,6 +44,9 @@
    可能随 OTA 变化（如 onyx 旧内核 `ab15511674` 的 `priv_info` 时钟偏移为 `+0xf18`，新内核为
    `+0xf78`），因此仍需按 `device + kernelRelease` 逐条提供并校验对应 KO。
 3. `koPath` 指向的二进制必须满足 `sha256` 与 `size` 双重校验；App 先写临时文件，校验通过后才缓存使用。
+   KO 文件名统一为 `onyx<fps>.ko`（如 `onyx135.ko`）；同一刷新率存在备选时钟档或其他变体时
+   追加 `-<MHz>`、用途或内核后缀（如 `onyx137-1272.ko`、`onyx135-ab15511674.ko`），
+   不再使用版本号命名。
 4. 条目可带 `profile` 字段引用 `profiles/` 下的档位描述文件（启用配方：分阶段 settings、有序操作步骤、验收项与恢复策略）；
    App 按 profile 通用解释执行，不再硬编码某一机型的启用流程。无 `profile` 时回退旧的 `settings` / `restartHwc` 行为。
 5. `insmodParams` 仅允许白名单字符；App 侧对全部命令参数做严格校验。
